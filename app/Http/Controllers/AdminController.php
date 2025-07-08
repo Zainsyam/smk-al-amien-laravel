@@ -851,28 +851,53 @@ class AdminController extends Controller
 
     public function jadwalpelajarantambah()
     {
-        $guru = User::where('role', 'Guru')->get();
+        $matapelajaran = DB::table('matapelajarans')->get();
         $kelas = DB::table('kelas')->get();
         return view('admin.jadwalpelajarantambah', [
-            'key' => $guru,
+            'key' => $matapelajaran,
             'kelas' =>  $kelas
         ]);
     }
 
     public function jadwalpelajaransimpan(Request $request)
     {
-        $request->validate([
-            'kelasjurusan' => 'required|string',
-            'hari' => 'required|in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu',
-            'jam' => 'required|string',
-            'matapelajaran' => 'required|string',
-            'guru' => 'required|string',
-            'waktu' => 'required|string',
-        ]);
+        $kelas = DB::table('matapelajarans')->where('id', $request->matapelajaran)->first();
 
-        Jadwalpelajaran::create($request->all());
+        $data =  $request->all();
+        $data['kelasjurusan'] = $kelas->kelas;
+        $data['guru'] = $kelas->namaguru;
+
+        Jadwalpelajaran::create($data);
         return redirect('admin/panel/jadwalpelajaran')->with('success', 'Jadwal Berhasil di tambahkan!');
     }
+
+
+    public function jadwalpelajaranedit($id)
+    {
+        $data = Jadwalpelajaran::find($id);
+        $mapel = Matapelajaran::get();
+        $kelas = DB::table('kelas')->get();
+
+        return view('admin.jadwalpelajaranedit', [
+            'data' => $data,
+            'key' => $mapel,
+            'kelas' => $kelas
+        ]);
+    }
+
+    public function jadwalpelajaranupdate(Request $request, $id)
+    {
+        $kelas = DB::table('matapelajarans')->where('id', $request->matapelajaran)->first();
+        $data = $request->all();
+        $data = $request->except(['_token', '_method']);
+        $data['kelasjurusan'] = $kelas->kelas;
+        $data['guru'] = $kelas->namaguru;
+
+        Jadwalpelajaran::where('id', $id)->update($data);
+
+        return redirect('admin/panel/jadwalpelajaran')->with('success', 'Jadwal Berhasil diubah!');
+    }
+
 
     // datakelas
     public function datakelas()
@@ -1289,7 +1314,7 @@ class AdminController extends Controller
     {
         $ekstra = DB::table('ekstrakurikuler')->get();
         $galery = DB::table('galery')->get();
-        return view('admin.jurusan', compact('ekstra','galery'));
+        return view('admin.jurusan', compact('ekstra', 'galery'));
     }
 
     // ppdb

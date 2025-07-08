@@ -22,8 +22,13 @@
                         <!-- Kelas/Jurusan -->
                         <div class="form-group mb-3">
                             <label for="kelasjurusan" class="form-label">Kelas/Jurusan</label>
-                            <input type="text" id="kelasjurusan" name="kelasjurusan" class="form-control"
-                                placeholder="Contoh: X TBSM" required>
+                            <select name="kelasJurusan" id="" class="form-control">
+                                <option value="">Kelas/Jurusan</option>
+                                @foreach ($kelas as $item)
+                                    <option value="{{ $item->id }}">{{$item->kelas}}</option>
+                                @endforeach
+                            </select>
+
                         </div>
 
                         <!-- Hari -->
@@ -54,20 +59,17 @@
                         <!-- Mata Pelajaran -->
                         <div class="form-group mb-3">
                             <label for="matapelajaran" class="form-label">Mata Pelajaran</label>
-                            <input type="text" id="matapelajaran" name="matapelajaran" class="form-control"
-                                placeholder="Masukkan mata pelajaran" required>
-                        </div>
-
-                        <!-- Guru -->
-                        <div class="form-group mb-3">
-                            <label for="guru" class="form-label">Guru</label>
-                            <select id="guru" name="guru" class="form-control" required>
-                                <option value="">Pilih Guru</option>
+                            <select name="matapelajaran" class="form-control" id="">
+                                <option value="">Pilih Mapel</option>
                                 @foreach ($key as $data)
-                                    <option value="{{ $data->name }}">{{ $data->name }}</option>
+                                    <option value="{{ $data->id }}">{{ $data->mapel }}</option>
                                 @endforeach
                             </select>
+
+
                         </div>
+
+
 
                         <!-- Waktu -->
                         <div class="form-group mb-4">
