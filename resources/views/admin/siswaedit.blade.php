@@ -15,15 +15,15 @@
                         <a href="{{ url('admin/panel/siswa') }}" style="text-decoration: none; color: white;">Kembali</a>
                     </button>
 
-                    <form action="{{ url('admin/panel/siswaupdate/' . $siswa->id) }}" method="POST">
+                    <form action="{{ url('admin/panel/siswaupdate/' . $siswa->user->id) }}" method="POST">
                         @csrf
                         @method('PUT')
 
                         <!-- NIS -->
                         <div class="form-group">
                             <label for="nis" class="form-label">Nomor Induk Siswa (NIS)</label>
-                            <input type="number" id="nis" name="nis" class="form-control"
-                                value="{{ old('nis', $siswa->nis) }}" required>
+                            <input type="number" id="nis" class="form-control" value="{{ old('nis', $siswa->nis) }}"
+                                readonly>
                             @error('nis')
                                 <span><strong>{{ $message }}</strong></span>
                             @enderror
@@ -32,8 +32,8 @@
                         <!-- Nama -->
                         <div class="form-group">
                             <label for="name" class="form-label">Nama Lengkap</label>
-                            <input type="text" id="name" name="name" class="form-control"
-                                value="{{ old('name', $siswa->name) }}" required>
+                            <input type="text" id="name" class="form-control"
+                                value="{{ old('name', $siswa->name) }}" readonly>
                             @error('name')
                                 <span><strong>{{ $message }}</strong></span>
                             @enderror
@@ -43,7 +43,7 @@
                         <div class="form-group">
                             <label for="username" class="form-label">Username</label>
                             <input type="text" id="username" name="username" class="form-control"
-                                value="{{ old('username', $siswa->username) }}" required>
+                                value="{{ old('username', $siswa->user->username) }}" required>
                             @error('username')
                                 <span><strong>{{ $message }}</strong></span>
                             @enderror
@@ -55,16 +55,6 @@
                             <input type="text" id="password" name="password" class="form-control"
                                 placeholder="Kosongkan jika tidak ingin mengubah password">
                             @error('password')
-                                <span><strong>{{ $message }}</strong></span>
-                            @enderror
-                        </div>
-
-                        <!-- Email -->
-                        <div class="form-group">
-                            <label for="email" class="form-label">Email</label>
-                            <input type="email" id="email" name="email" class="form-control"
-                                value="{{ old('email', $siswa->email) }}" required>
-                            @error('email')
                                 <span><strong>{{ $message }}</strong></span>
                             @enderror
                         </div>

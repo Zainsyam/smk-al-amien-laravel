@@ -12,19 +12,20 @@
 
 
                     @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li class="text-danger">{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li class="text-danger">{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
 
                     <button class="btn btn-back">
                         <i class="fas fa-arrow-left"></i>
-                        <a href="{{ url('admin/panel/datawalikelas') }}" style="text-decoration: none; color: white;">Kembali</a>
+                        <a href="{{ url('admin/panel/datawalikelas') }}"
+                            style="text-decoration: none; color: white;">Kembali</a>
                     </button>
 
                     <form id="waliKelasForm" method="post" action="/admin/panel/datawalikelassimpan">
@@ -34,8 +35,8 @@
                             <label for="name" class="form-label">Nama</label>
                             <select name="name" id="" class="form-control">
                                 <option value="">-- Pilih Guru --</option>
-                                @foreach ($guru as $item )
-                                <option value="{{ $item->id }}"> {{ $item->name }} </option>
+                                @foreach ($guru as $item)
+                                    <option value="{{ $item->id }}"> {{ $item->name }} </option>
                                 @endforeach
                             </select>
                         </div>
@@ -43,15 +44,24 @@
                         <!-- Wali Kelas / Jurusan -->
                         <div class="form-group">
                             <label for="kelas" class="form-label">Wali Kelas / Jurusan</label>
-                            <input type="text" name="kelas" class="form-control" placeholder="Contoh: XII IPA 1 / TKJ"
-                                required>
+                            <select id="kelas" name="kelas" class="form-control" required>
+                                <option value="" selected disabled>Kelas/Jurusan</option>
+                                @foreach ($kelas as $data)
+                                    <option value="{{ $data->id }}">{{ $data->namakelas }}</option>
+                                @endforeach
+                            </select>
+                            @error('kelas')
+                                <span><strong>{{ $message }}</strong></span>
+                            @enderror
                         </div>
 
-                        <!-- Nomor HP -->
                         <div class="form-group">
-                            <label for="phone" class="form-label">Nomor HP</label>
-                            <input type="tel" name="phone" class="form-control" placeholder="Masukkan nomor HP"
-                                required>
+                            <label for="username" class="form-label">Username</label>
+                            <input value="{{ old('username') }}" type="text" id="username" name="username"
+                                class="form-control" placeholder="Masukkan username" required>
+                            @error('username')
+                                <span><strong>{{ $message }}</strong></span>
+                            @enderror
                         </div>
 
                         <button type="submit" class="btn btn-submit">

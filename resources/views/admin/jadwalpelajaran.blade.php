@@ -12,35 +12,54 @@
                         class="fas fa-plus"></i>
                     Tambah Jadwal</a>
             </button>
-            <button class="btn btn-danger animated delay-3">
-                <i class="fas fa-trash"></i>
-                Hapus Semua
-            </button>
+            <form action="{{ url('admin/panel/jadwalpelajaranhapus') }}" method="POST"
+                onclick="confirm('Anda yakin ingin menghapus semua data?')">
+                @csrf
+                @method('delete')
+                <input type="hidden" name="hari" value="{{ request('hari') }}">
+                <input type="hidden" name="kelas" value="{{ request('kelas') }}">
+                <button type="submit" class="btn btn-danger animated delay-3">
+                    <i class="fas fa-trash"></i>
+                    Hapus Semua
+                </button>
+            </form>
         </div>
 
         <div class="search-filter-container">
             <div class="filter-group animated delay-5">
                 <label for="filter-kelas"> Kelas:</label>
                 <select id="filter-kelas">
-                    <option value="">Kelas/Jurusan</option>
-                    @foreach ($mapel as $item)
-                        <option value="{{ $item->mapel }}">{{ $item->mapel }}</option>
+                    <option value="" disabled selected>Kelas/Jurusan</option>
+                    @foreach ($kelas as $value)
+                        <option value="{{ $value->id }}" {{ $value->id == request('kelas') ? 'selected' : '' }}>
+                            {{ $value->namakelas }}</option>
                     @endforeach
                 </select>
             </div>
-
+            <div class="filter-group animated delay-5">
+                <label for="filter-hari">Hari:</label>
+                <select id="filter-hari">
+                    <option value="" disabled selected>Hari</option>
+                    <option value="Sabtu" {{ request('hari') == 'Sabtu' ? 'selected' : '' }}>Sabtu</option>
+                    <option value="Ahad" {{ request('hari') == 'Ahad' ? 'selected' : '' }}>Ahad</option>
+                    <option value="Senin" {{ request('hari') == 'Senin' ? 'selected' : '' }}>Senin</option>
+                    <option value="Selasa" {{ request('hari') == 'Selasa' ? 'selected' : '' }}>Selasa</option>
+                    <option value="Rabu" {{ request('hari') == 'Rabu' ? 'selected' : '' }}>Rabu</option>
+                    <option value="Kamis" {{ request('hari') == 'Kamis' ? 'selected' : '' }}>Kamis</option>
+                </select>
+            </div>
         </div>
 
         <div class="table-container table-responsive">
             <div class="horizontal-scroll">
                 <div class="vertical-scroll">
-                    <table id="datatable" class="table table-striped">
+                    <table class="table table-striped">
                         <thead>
                             <tr>
                                 <th width="50px">No</th>
                                 <th>Kelas/Jurusan</th>
                                 <th>Hari</th>
-                                <th>jam</th>
+                                <th>Jam</th>
                                 <th>Mata Pelajaran</th>
                                 <th>Guru</th>
                                 <th>Waktu</th>
@@ -48,23 +67,33 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @php $no = 1; @endphp
-                            @foreach ($key as $item)
-                            <tr>
-                                <td>{{ $no++ }}</td>
-                                <td class="kelas">{{ strtoupper($item->kelas) }}</td>
-                                <td>{{ $item->hari }}</td>
-                                <td>{{ $item->jam }}</td>
-                                <td>{{ $item->mapel }}</td>
-                                <td>{{ $item->guru }}</td>
-                                <td>{{ $item->waktu }}</td>
-                                <td>
-                                    <a href="/admin/panel/jadwalpelajaranedit/{{ $item->id }}" class="btn btn-sm btn-primary">Edit</a>
-                                    <a href="#" class="btn btn-sm btn-danger">Hapus</a>
-                                </td>
-                            </tr>
-                            @endforeach
-                            </tbody>
+                            @if (count($key) > 0)
+                                <tr class="animated delay-1">
+                                    <td rowspan="9">1</td>
+                                    <td rowspan="9">{{ strtoupper($kelas[request('kelas', '')]->namakelas ?? '') }}</td>
+                                    <td rowspan="9">{{ ucfirst(request('hari')) }}</td>
+                                </tr>
+                                @foreach ($key as $item)
+                                    <tr>
+                                        <td>{{ $item->jam }}</td>
+                                        <td>{{ $item->guru->matapelajaran }}</td>
+                                        <td>{{ $item->guru->name }}</td>
+                                        <td>{{ $item->waktu }}</td>
+                                        <td class="action-cell">
+                                            <form action="{{ url('admin/panel/jadwalpelajaranhapus', $item->id) }}"
+                                                method="POST"
+                                                onclick="confirm('Apakah Anda yakin ingin menghapus data ini?')">
+                                                @csrf
+                                                @method('delete')
+                                                <button class="btn-action btn-delete" title="Hapus">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @endif
+                        </tbody>
 
                     </table>
                 </div>
@@ -73,22 +102,26 @@
     </main>
 
     <script>
-        document.getElementById('filter-kelas').addEventListener('change', function () {
-            const selected = this.value.toLowerCase();
-            const rows = document.querySelectorAll('table tbody tr');
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterKelas = document.getElementById('filter-kelas');
+            const filterHari = document.getElementById('filter-hari');
 
-            rows.forEach(row => {
-                const kelas = row.querySelector('.kelas');
-                if (!kelas) return;
+            function checkAndRedirect() {
+                const kelas = filterKelas.value;
+                const hari = filterHari.value;
 
-                const kelasValue = kelas.textContent.trim().toLowerCase();
-                if (selected === '' || kelasValue === selected) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
+                if (kelas && hari) {
+                    const params = new URLSearchParams({
+                        'kelas': kelas,
+                        'hari': hari
+                    });
+
+                    window.location.href = `${window.location.pathname}?${params.toString()}`;
                 }
-            });
+            }
+
+            filterKelas.addEventListener('change', checkAndRedirect);
+            filterHari.addEventListener('change', checkAndRedirect);
         });
     </script>
-
 @endsection

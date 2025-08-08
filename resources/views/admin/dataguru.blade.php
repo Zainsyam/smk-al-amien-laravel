@@ -7,17 +7,21 @@
         </div>
 
         <div class="action-buttons">
-            <button class="btn btn-primary animated delay-1">
-                <a href="{{ url('admin/panel/datagurutambah') }}" style="text-decoration: none; color: white;">
+            <a href="{{ url('admin/panel/datagurutambah') }}" style="text-decoration: none; color: white;">
+                <button class="btn btn-primary animated delay-1">
                     <i class="fas fa-plus"></i> Tambah Guru
-                </a>
+                </button>
+            </a>
+            <button id="exportExcelFull" class="btn btn-secondary animated delay-2">
+                <i class="fas fa-file-export"></i>
+                Export Data
             </button>
         </div>
 
         <div class="table-container table-responsive">
             <div class="horizontal-scroll">
                 <div class="vertical-scroll">
-                    <table id="datatable">
+                    <table id="dataExcelFull">
                         <thead>
                             <tr>
                                 <th width="50px">No</th>
@@ -39,16 +43,21 @@
                                     <td>{{ $no++ }}</td>
                                     <td>
                                         @if ($row->photo)
-                                            <img src="{{ asset('uploads/photo/' . $row->photo) }}" alt="Foto"
+                                            <img src="{{ asset('uploads/photo/' . $row->photo) }}" alt="{{ $row->name }}"
                                                 width="60">
                                         @else
-                                            <span>-</span>
+                                            <img src="https://placehold.co/100" alt="{{ $row->name }}"
+                                                class="img-thumbnail" width="100px">
                                         @endif
                                     </td>
                                     <td>{{ $row->nig }}</td>
                                     <td>{{ $row->name }}</td>
-                                    <td>{{ $row->birth_place }},
-                                        {{ \Carbon\Carbon::parse($row->birth_date)->format('d-m-Y') }}</td>
+                                    <td>
+                                        @if ($row->birth_place && $row->birth_date)
+                                            {{ $row->birth_place }},
+                                            {{ \Carbon\Carbon::parse($row->birth_date)->format('d-m-Y') }}
+                                        @endif
+                                    </td>
                                     <td>{{ $row->address }}</td>
                                     <td>{{ $row->religion }}</td>
                                     <td>{{ $row->gender }}</td>

@@ -515,7 +515,7 @@
             }
 
             .section-title h2 {
-                font-size: 1.8rem;
+                font-size: 1.5rem;
             }
 
             .school-name {
@@ -529,6 +529,129 @@
             .gallery-container {
                 grid-template-columns: 1fr;
             }
+
+
+            
+        /* Jurusan Section */
+        .jurusan-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 40px;
+        }
+
+        .jurusan-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .jurusan-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .jurusan-image {
+            width: 120%;
+            height: 140px;
+            object-fit: cover;
+        }
+
+        .jurusan-content {
+            padding: 10px;
+            text-align: justify;
+        }
+
+        .jurusan-title {
+            font-size: 1rem;
+            font-display: bold;
+            margin-bottom: 10px;
+            color: rgb(5, 90, 5);
+            text-align: center;
+        }
+
+        .jurusan-desc {
+            color: black;
+            font-size: 12px;
+        }
+
+        /* Ekstrakurikuler Section */
+        .extracurricular-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 20px;
+        }
+
+        .extracurricular-card {
+            background: white;
+            border-radius: 7px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            display: flex;
+        }
+
+        .extracurricular-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .extracurricular-image {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+        }
+
+        .extracurricular-content {
+            padding: 8px;
+            flex: 1;
+        }
+
+        .extracurricular-title {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: rgb(5, 90, 5);
+            text-align: center;
+        }
+
+        .extracurricular-desc {
+            color: black;
+            font-size: 12px
+        }
+
+        /* Gallery Section */
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .gallery-item {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+        }
+
+        .gallery-caption {
+            padding: 8px;
+            text-align: center;
+            font-size: 11px;
+        }
+
         }
     </style>
 
@@ -541,25 +664,15 @@
             </div>
 
             <div class="jurusan-container">
-                <div class="jurusan-card">
-                    <img src="https://images.unsplash.com/photo-1558981852-426c6c22a060?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1471&q=80"
-                        alt="Jurusan Otomotif" class="jurusan-image">
-                    <div class="jurusan-content">
-                        <h3 class="jurusan-title">Teknik Berbasis Sepeda Motor (TBSM)</h3>
-                        <p class="jurusan-desc">Membekali siswa dengan keterampilan di bidang perawatan dan perbaikan
-                            kendaraan ringan sesuai standar industri.</p>
+                @foreach ($jurusans as $jurusan)
+                    <div class="jurusan-card">
+                        <img src="{{ asset('storage/' . $jurusan->foto) }}" alt="Jurusan Otomotif" class="jurusan-image">
+                        <div class="jurusan-content">
+                            <h3 class="jurusan-title">{{ $jurusan->namajurusan }}</h3>
+                            <p class="jurusan-desc">{{ $jurusan->deskripsi }}</p>
+                        </div>
                     </div>
-                </div>
-
-                <div class="jurusan-card">
-                    <img src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80"
-                        alt="Jurusan APHP" class="jurusan-image">
-                    <div class="jurusan-content">
-                        <h3 class="jurusan-title">Agribisnis Pengolahan Hasil Pertanian (APHP)</h3>
-                        <p class="jurusan-desc">Mengembangkan kompetensi di bidang pengolahan hasil pertanian dan
-                            pengelolaan usaha agribisnis.</p>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </section>
 
@@ -570,35 +683,16 @@
             </div>
 
             <div class="extracurricular-container">
-                <div class="extracurricular-card">
-                    <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1472&q=80"
-                        alt="Pramuka" class="extracurricular-image">
-                    <div class="extracurricular-content">
-                        <h3 class="extracurricular-title">Pramuka</h3>
-                        <p class="extracurricular-desc">Membangun karakter disiplin, mandiri, dan bertanggung jawab melalui
-                            kegiatan kepramukaan.</p>
+                @foreach ($extras as $extra)
+                    <div class="extracurricular-card">
+                        <img src="{{ asset('uploads/ekstrakurikuler/' . $extra->gambar) }}" alt="Pramuka"
+                            class="extracurricular-image">
+                        <div class="extracurricular-content">
+                            <h3 class="extracurricular-title">{{ $extra->nama }}</h3>
+                            <p class="extracurricular-desc">{{ $extra->keterangan }}</p>
+                        </div>
                     </div>
-                </div>
-
-                <div class="extracurricular-card">
-                    <img src="https://images.unsplash.com/photo-1541178735493-479c1a27ed24?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1471&q=80"
-                        alt="Muhadarah" class="extracurricular-image">
-                    <div class="extracurricular-content">
-                        <h3 class="extracurricular-title">Muhadarah</h3>
-                        <p class="extracurricular-desc">Melatih kemampuan public speaking dan penyampaian pesan keagamaan.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="extracurricular-card">
-                    <img src="https://images.unsplash.com/photo-1571260899304-425eee4c7efc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80"
-                        alt="Ngaji Kitab Kuning" class="extracurricular-image">
-                    <div class="extracurricular-content">
-                        <h3 class="extracurricular-title">Ngaji Kitab Kuning</h3>
-                        <p class="extracurricular-desc">Memahami kitab-kitab klasik sebagai dasar pengetahuan agama Islam.
-                        </p>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </section>
 
@@ -609,41 +703,13 @@
             </div>
 
             <div class="gallery-container">
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80"
-                        alt="Kegiatan Sekolah" class="gallery-image">
-                    <div class="gallery-caption">Upacara Bendera Hari Senin</div>
-                </div>
-
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1472&q=80"
-                        alt="Kegiatan Sekolah" class="gallery-image">
-                    <div class="gallery-caption">Kegiatan Pramuka</div>
-                </div>
-
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1541178735493-479c1a27ed24?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1471&q=80"
-                        alt="Kegiatan Sekolah" class="gallery-image">
-                    <div class="gallery-caption">Latihan Muhadarah</div>
-                </div>
-
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1571260899304-425eee4c7efc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80"
-                        alt="Kegiatan Sekolah" class="gallery-image">
-                    <div class="gallery-caption">Pembelajaran Kitab Kuning</div>
-                </div>
-
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80"
-                        alt="Kegiatan Sekolah" class="gallery-image">
-                    <div class="gallery-caption">Kegiatan Olahraga</div>
-                </div>
-
-                <div class="gallery-item">
-                    <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1472&q=80"
-                        alt="Kegiatan Sekolah" class="gallery-image">
-                    <div class="gallery-caption">Pentas Seni Tahunan</div>
-                </div>
+                @foreach ($galeries as $galery)
+                    <div class="gallery-item">
+                        <img src="{{ asset('uploads/galery/' . $galery->gambar) }}" alt="Kegiatan Sekolah"
+                            class="gallery-image">
+                        <div class="gallery-caption">{{ $galery->judul }}</div>
+                    </div>
+                @endforeach
             </div>
         </section>
     </main>

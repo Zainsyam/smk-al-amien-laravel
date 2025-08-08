@@ -7,17 +7,21 @@
         </div>
 
         <div class="action-buttons">
-            <button class="btn btn-primary animated delay-1">
-                <a href="{{ url('admin/panel/datasiswatambah') }}" style="text-decoration: none; color: white;">
+            <a href="{{ url('admin/panel/datasiswatambah') }}" style="text-decoration: none; color: white;">
+                <button class="btn btn-primary animated delay-1">
                     <i class="fas fa-plus"></i> Tambah Siswa
-                </a>
+                </button>
+            </a>
+            <button id="exportExcelFull" class="btn btn-secondary animated delay-2">
+                <i class="fas fa-file-export"></i>
+                Export Data
             </button>
         </div>
 
         <div class="table-container table-responsive">
             <div class="horizontal-scroll">
                 <div class="vertical-scroll">
-                    <table id="datatable">
+                    <table id="dataExcelFull">
                         <thead>
                             <tr>
                                 <th>No</th>
@@ -44,12 +48,25 @@
                             @foreach ($datasiswa as $item)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    <td><img src="{{ asset('uploads/photo/' . $item->photo) }}" width="50"></td>
+                                    <td>
+                                        @if ($item->photo)
+                                            <img src="{{ asset('uploads/photo/' . $item->photo) }}"
+                                                alt="{{ $item->name }}" width="50">
+                                        @else
+                                            <img src="https://placehold.co/100" alt="{{ $item->name }}"
+                                                class="img-thumbnail" width="100px">
+                                        @endif
+                                    </td>
                                     <td>{{ $item->nis }}</td>
                                     <td>{{ $item->nisn }}</td>
                                     <td>{{ $item->nik }}</td>
                                     <td>{{ $item->name }}</td>
-                                    <td>{{ $item->birth_place }}, {{ $item->birth_date }}</td>
+                                    <td>
+                                        @if ($item->birth_place && $item->birth_date)
+                                            {{ $item->birth_place }},
+                                            {{ \Carbon\Carbon::parse($item->birth_date)->format('d-m-Y') }}
+                                        @endif
+                                    </td>
                                     <td>{{ $item->address }}</td>
                                     <td>{{ $item->religion }}</td>
                                     <td>{{ $item->gender }}</td>
@@ -58,16 +75,22 @@
                                     <td>{{ $item->ibu }}</td>
                                     <td>{{ $item->pekerjaan_ibu }}</td>
                                     <td>{{ $item->phone }}</td>
-                                    <td>{{ $item->kelas }}</td>
-                                    <td>{{ $item->keterangan }}</td>
-                                    <td>
+                                    <td>{{ $item->kelas?->namakelas ?? '' }}</td>
+                                    <td>{{ $item->status ? 'Siswa Aktif' : 'Siswa Tidak Aktif' }}</td>
+                                    <td class="action-call">
                                         <a href="{{ url('admin/panel/datasiswaedit/' . $item->id) }}"
-                                            class="btn btn-sm btn-warning">Edit</a>
+                                            style="color: white;">
+                                            <button class="btn-action btn-edit" style="margin-bottom: 4px" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </a>
                                         <form action="{{ url('admin/panel/datasiswahapus/' . $item->id) }}" method="POST"
-                                            style="display:inline-block;" onsubmit="return confirm('Yakin ingin hapus?')">
+                                            onsubmit="return confirm('Yakin ingin hapus?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button class="btn btn-sm btn-danger">Hapus</button>
+                                            <button class="btn-action btn-delete" title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
                                         </form>
                                     </td>
                                 </tr>

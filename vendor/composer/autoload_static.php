@@ -39,6 +39,7 @@ class ComposerStaticInit88970a0117c062eed55fa8728fc43833
         'ce9671a430e4846b44e1c68c7611f9f5' => __DIR__ . '/..' . '/mockery/mockery/library/Mockery.php',
         'a1cfe24d14977df6878b9bf804af2d1c' => __DIR__ . '/..' . '/nunomaduro/collision/src/Adapters/Phpunit/Autoload.php',
         'ec07570ca5a812141189b1fa81503674' => __DIR__ . '/..' . '/phpunit/phpunit/src/Framework/Assert/Functions.php',
+        '1a6e0d2493c6dd1d98a7442a9c1128ae' => __DIR__ . '/../..' . '/app/Helpers/model.php',
     );
 
     public static $prefixLengthsPsr4 = array (
@@ -516,8 +517,35 @@ class ComposerStaticInit88970a0117c062eed55fa8728fc43833
     );
 
     public static $classMap = array (
+        'App\\Http\\Controllers\\AdminController' => __DIR__ . '/../..' . '/app/Http/Controllers/AdminController.php',
+        'App\\Http\\Controllers\\AuthController' => __DIR__ . '/../..' . '/app/Http/Controllers/AuthController.php',
         'App\\Http\\Controllers\\Controller' => __DIR__ . '/../..' . '/app/Http/Controllers/Controller.php',
+        'App\\Http\\Controllers\\Guru\\GuruController' => __DIR__ . '/../..' . '/app/Http/Controllers/Guru/GuruController.php',
+        'App\\Http\\Controllers\\HomeController' => __DIR__ . '/../..' . '/app/Http/Controllers/HomeController.php',
+        'App\\Http\\Controllers\\Siswa\\SiswaController' => __DIR__ . '/../..' . '/app/Http/Controllers/Siswa/SiswaController.php',
+        'App\\Http\\Controllers\\Walikelas\\WalikelasController' => __DIR__ . '/../..' . '/app/Http/Controllers/Walikelas/WalikelasController.php',
+        'App\\Http\\Middleware\\AuthMiddleware' => __DIR__ . '/../..' . '/app/Http/Middleware/AuthMiddleware.php',
+        'App\\Models\\Absensi' => __DIR__ . '/../..' . '/app/Models/Absensi.php',
+        'App\\Models\\Berita' => __DIR__ . '/../..' . '/app/Models/Berita.php',
+        'App\\Models\\Fasilitas' => __DIR__ . '/../..' . '/app/Models/Fasilitas.php',
+        'App\\Models\\Guru' => __DIR__ . '/../..' . '/app/Models/Guru.php',
+        'App\\Models\\Jadwalpelajaran' => __DIR__ . '/../..' . '/app/Models/Jadwalpelajaran.php',
+        'App\\Models\\Jurusan' => __DIR__ . '/../..' . '/app/Models/Jurusan.php',
+        'App\\Models\\Kelas' => __DIR__ . '/../..' . '/app/Models/Kelas.php',
+        'App\\Models\\Matapelajaran' => __DIR__ . '/../..' . '/app/Models/Matapelajaran.php',
+        'App\\Models\\Nilai' => __DIR__ . '/../..' . '/app/Models/Nilai.php',
+        'App\\Models\\NilaiAfektif' => __DIR__ . '/../..' . '/app/Models/NilaiAfektif.php',
+        'App\\Models\\NilaiPsikomotorik' => __DIR__ . '/../..' . '/app/Models/NilaiPsikomotorik.php',
+        'App\\Models\\Ppdb' => __DIR__ . '/../..' . '/app/Models/Ppdb.php',
+        'App\\Models\\ProfilSekolah' => __DIR__ . '/../..' . '/app/Models/ProfilSekolah.php',
+        'App\\Models\\Siswa' => __DIR__ . '/../..' . '/app/Models/Siswa.php',
+        'App\\Models\\Staff' => __DIR__ . '/../..' . '/app/Models/Staff.php',
+        'App\\Models\\StaffSekolah' => __DIR__ . '/../..' . '/app/Models/StaffSekolah.php',
+        'App\\Models\\Tahunajaran' => __DIR__ . '/../..' . '/app/Models/Tahunajaran.php',
+        'App\\Models\\Tentang' => __DIR__ . '/../..' . '/app/Models/Tentang.php',
+        'App\\Models\\TrainingModel' => __DIR__ . '/../..' . '/app/Models/TrainingModel.php',
         'App\\Models\\User' => __DIR__ . '/../..' . '/app/Models/User.php',
+        'App\\Models\\WaliKelas' => __DIR__ . '/../..' . '/app/Models/WaliKelas.php',
         'App\\Providers\\AppServiceProvider' => __DIR__ . '/../..' . '/app/Providers/AppServiceProvider.php',
         'Attribute' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/Attribute.php',
         'Brick\\Math\\BigDecimal' => __DIR__ . '/..' . '/brick/math/src/BigDecimal.php',

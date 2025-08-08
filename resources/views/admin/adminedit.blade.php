@@ -10,15 +10,17 @@
             <div class="horizontal-scroll">
                 <div class="vertical-scroll">
 
-                    <button class="btn btn-back"><i class="fas fa-arrow-left"></i>
-                        <a href="{{ url('admin/panel/admin') }}" style="text-decoration: none; color: white;">Kembali</a>
-                    </button>
+                    <a href="{{ url('admin/panel/admin') }}" style="text-decoration: none; color: white;">
+                        <button class="btn btn-back"><i class="fas fa-arrow-left"></i>
+                            Kembali
+                        </button>
+                    </a>
 
                     <form action="{{ url('admin/panel/adminupdate/' . $admin->id) }}" method="POST">
                         @csrf
                         @method('PUT')
 
-                        <div class="form-group">
+                        {{-- <div class="form-group">
                             <label for="nig" class="form-label">Nomor Induk Pegawai (NIG)</label>
                             <input type="number" id="nig" name="nig" class="form-control"
                                 value="{{ old('nig', $admin->nig) }}" required>
@@ -41,21 +43,10 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="email" class="form-label">Email</label>
-                            <input type="email" id="email" name="email" class="form-control"
-                                value="{{ old('email', $admin->email) }}" required>
-                            @error('email')
-                                <span>
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-
-                        <div class="form-group">
                             <label for="status" class="form-label">Status</label>
                             <select id="status" class="form-control" name="status" required>
                                 <option value="">Status</option>
-                                <option value="Tata-Usaha" {{ $admin->status == 'Tata-Usaha' ? 'selected' : '' }}>Tata Usaha
+                                <option value="Tata Usaha" {{ $admin->status == 'Tata Usaha' ? 'selected' : '' }}>Tata Usaha
                                 </option>
                                 <option value="Bendahara" {{ $admin->status == 'Bendahara' ? 'selected' : '' }}>Bendahara
                                 </option>
@@ -68,7 +59,7 @@
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
-                        </div>
+                        </div> --}}
 
                         <div class="form-group">
                             <label for="username" class="form-label">Username</label>

@@ -458,7 +458,7 @@
             }
 
             .section-title h2 {
-                font-size: 1.8rem;
+                font-size: 1.6rem;
             }
 
             .school-name {
@@ -483,14 +483,177 @@
                 left: -40px;
                 font-size: 0.8rem;
             }
+
+
+
+            
+        /* Hero Section PPDB */
+        .ppdb-hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80') no-repeat center center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding-top: 80px;
+        }
+
+        .ppdb-hero-content {
+            max-width: 800px;
+            padding: 0 20px;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        .ppdb-hero h1 {
+            font-size: 1.3rem;
+            margin-bottom: 14px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .ppdb-hero p {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 9px 20px;
+            font-size: 12px;
+            background: rgb(5, 90, 5);
+            color: white;
+            border-radius: 30px;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:hover {
+            background: rgb(11, 218, 11);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(11, 243, 30, 0.4);
+        }
+
+        /* PPDB Process Section */
+        .ppdb-process {
+            padding: 80px 0;
+            background-color: white;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .section-title h2 {
+            font-size: 1.6rem;
+            color: rgb(5, 90, 5);
+            display: inline-block;
+            position: relative;
+        }
+
+        .section-title h2::after {
+            content: '';
+            position: absolute;
+            width: 70%;
+            height: 3px;
+            background: rgb(5, 90, 5);
+            bottom: -10px;
+            left: 15%;
+        }
+
+        .process-container {
+            position: relative;
+            max-width: 700px;
+            margin: 0 auto;
+            padding-left: 50px;
+        }
+
+        .process-container::before {
+            content: '';
+            position: absolute;
+            height: 100%;
+            width: 3px;
+            background: rgb(5, 90, 5);
+            left: 20px;
+            top: 0;
+        }
+
+        .process-step {
+            position: relative;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: var(--light-color);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+
+        .process-step:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 25px rgb(5, 90, 5);
+        }
+
+        .process-step::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgb(5, 90, 5);
+            left: -40px;
+            top: 30px;
+            border: 4px solid white;
+        }
+
+        .step-number {
+            position: absolute;
+            left: -55px;
+            top: 25px;
+            font-weight: bold;
+            color: rgb(5, 90, 5);
+            z-index: 2;
+            font-size: 11px;
+        }
+
+        .step-content {
+            margin-left: 10px;
+        }
+
+        .step-content h3 {
+            color: rgb(5, 90, 5);
+            margin-bottom: 9px;
+            font-size: 1rem;
+        }
+
+        .step-content p{
+            font-size: 12px
+        }
+
+        .register-btn-container {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 13px
+        }
+
+        .register-note {
+            margin-top: 20px;
+            font-size: 12px;
+            color: black;
+        }
+
         }
     </style>
 
     <!-- Hero Section PPDB -->
     <section class="ppdb-hero" id="ppdb">
         <div class="ppdb-hero-content">
-            <h1>Penerimaan Peserta Didik Baru (PPDB) Telah Dibuka!</h1>
-            <p>Silahkan lihat alur pendaftaran di bawah ini untuk mendaftar ke SMK Al-Amien Tegal</p>
+            <h1>{{ $profil->kalimat_ppdb }}</h1>
+            <p>{{ $profil->keterangan_ppdb }}</p>
             <a href="#process" class="btn">Lihat Alur Pendaftaran</a>
         </div>
     </section>
@@ -547,7 +710,9 @@
             </div>
 
             <div class="register-btn-container">
-                <a href="formdaftar.html" class="btn">DAFTAR PPDB SMK AL-AMIEN TEGAL</a>
+                @if ($profil->status_ppdb)
+                    <a href="{{ url('ppdb/daftar') }}" class="btn">DAFTAR PPDB SMK AL-AMIEN TEGAL</a>
+                @endif
                 <p class="register-note">*Jika ada hal yang ingin ditanyakan silahkan hubungi nomor pada kontak di bawah ini
                 </p>
             </div>

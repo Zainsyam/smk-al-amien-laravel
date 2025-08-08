@@ -3,7 +3,7 @@
 @section('content')
     <main class="content" id="mainContent">
         <div class="content-header">
-            <h1 class="content-title">Tambah Staff Sekolah </h1>
+            <h1 class="content-title">Edit Staff Sekolah </h1>
         </div>
 
         <div class="form-container">
@@ -26,7 +26,8 @@
                     @endif
 
 
-                    <form id="studentForm" method="post" action="{{ url('admin/panel/datastaffupdate/'. $staff->id) }}" enctype="multipart/form-data">
+                    <form id="studentForm" method="post" action="{{ url('admin/panel/datastaffupdate/' . $staff->id) }}"
+                        enctype="multipart/form-data">
                         @csrf
                         @method('put')
 
@@ -34,7 +35,7 @@
                         <div class="form-group">
                             <label class="form-label">Foto</label>
                             <div class="file-input-container">
-                                <input type="file" id="photo" class="file-input" accept="image/*" name="foto">
+                                <input type="file" id="photo" class="file-input" accept="image/*" name="photo">
                                 <label for="photo" class="file-input-label">
                                     <i class="fas fa-camera"></i>
                                     <span>Pilih Foto</span>
@@ -46,58 +47,71 @@
                         <!-- NIG -->
                         <div class="form-group">
                             <label for="nig" class="form-label">Nomor Induk Guru (NIG)</label>
-                            <input type="number" id="nig" name="nig" class="form-control" placeholder="Masukkan NIG" value="{{ $staff->nig }}" required>
+                            <input type="number" id="nig" name="nig" class="form-control"
+                                placeholder="Masukkan NIG" value="{{ $staff->nig }}" readonly>
                         </div>
 
                         <!-- Nama -->
                         <div class="form-group">
                             <label for="name" class="form-label">Nama</label>
-                            <input type="text" id="name" name="name" class="form-control" placeholder="Masukkan nama lengkap" value="{{ $staff->name }}" required>
+                            <input type="text" id="name" name="name" class="form-control"
+                                placeholder="Masukkan nama lengkap" value="{{ $staff->name }}">
                         </div>
 
                         <!-- Tempat, Tanggal Lahir -->
                         <div class="form-group">
                             <label for="birthPlace" class="form-label">Te-Ta-La</label>
-                            <input type="text" id="birthPlace" name="birth_place" class="form-control" placeholder="Masukkan Tempat" value="{{ $staff->birth_place }}" required>
-                            <input type="date" id="birthDate" name="birth_date" class="form-control" value="{{ $staff->birth_date }}" required>
+                            <input type="text" id="birthPlace" name="birth_place" class="form-control"
+                                placeholder="Masukkan Tempat" value="{{ $staff->birth_place }}" required>
+                            <input type="date" id="birthDate" name="birth_date" class="form-control"
+                                value="{{ $staff->birth_date }}" required>
                         </div>
 
                         <!-- Alamat -->
                         <div class="form-group">
                             <label for="address" class="form-label">Alamat</label>
-                            <textarea id="address" name="address" class="form-control" rows="3" placeholder="Masukkan alamat lengkap" required>{{ $staff->address }}</textarea>
+                            <textarea id="address" name="address" class="form-control" rows="3" placeholder="Masukkan alamat lengkap"
+                                required>{{ $staff->address }}</textarea>
                         </div>
 
                         <!-- Agama -->
                         <div class="form-group">
                             <label for="agama" class="form-label">Agama</label>
-                            <input type="text" id="agama" name="religion" class="form-control" placeholder="Masukkan Agama" value="{{ $staff->religion }}" required>
+                            <input type="text" id="agama" name="religion" class="form-control"
+                                placeholder="Masukkan Agama" value="{{ $staff->religion }}" required>
                         </div>
 
                         <!-- Jenis Kelamin -->
                         <div class="form-group">
                             <label for="gender" class="form-label">Jenis Kelamin</label>
                             <select id="gender" name="gender" class="form-control" required>
-                                <option value="">Jenis Kelamin</option>
-                                <option value="Laki-laki" {{ $staff->gender == 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
-                                <option value="Perempuan" {{ $staff->gender == 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
+                                <option value="" disabled selected>Jenis Kelamin</option>
+                                <option value="Laki-laki" {{ $staff->gender == 'Laki-laki' ? 'selected' : '' }}>Laki-laki
+                                </option>
+                                <option value="Perempuan" {{ $staff->gender == 'Perempuan' ? 'selected' : '' }}>Perempuan
+                                </option>
                             </select>
                         </div>
 
                         <!-- Nomor HP -->
                         <div class="form-group">
                             <label for="phone" class="form-label">Nomor HP</label>
-                            <input type="tel" id="phone" name="phone" class="form-control" placeholder="Masukkan nomor HP" value="{{ $staff->phone }}" required>
+                            <input type="tel" id="phone" name="phone" class="form-control"
+                                placeholder="Masukkan nomor HP" value="{{ $staff->phone }}" required>
                         </div>
 
                         <!-- Keterangan / Status -->
                         <div class="form-group">
                             <label for="status" class="form-label">Status</label>
-                            <select id="status" name="status" class="form-control" required>
+                            <select id="status" name="status" class="form-control" readonly disabled>
                                 <option value="">Pilih Status</option>
-                                <option value="Staff TU" {{ $staff->status == 'Staff TU' ? 'selected' : '' }}>Staff TU</option>
-                                <option value="Bendahara" {{ $staff->status == 'Bendahara' ? 'selected' : '' }}>Bendahara</option>
-                                <option value="Sekretaris" {{ $staff->status == 'Sekretaris' ? 'selected' : '' }}>Sekretaris</option>
+                                <option value="Staff TU" {{ $staff->status == 'Staff TU' ? 'selected' : '' }}>Tata
+                                    Usaha
+                                </option>
+                                <option value="Bendahara" {{ $staff->status == 'Bendahara' ? 'selected' : '' }}>Bendahara
+                                </option>
+                                <option value="Sekretaris" {{ $staff->status == 'Sekretaris' ? 'selected' : '' }}>
+                                    Sekretaris</option>
                             </select>
                         </div>
 

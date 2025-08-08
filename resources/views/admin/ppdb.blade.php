@@ -14,7 +14,8 @@
                     <div class="switch-container">
                         <span class="switch-label">TUTUP PPDB</span>
                         <label class="switch">
-                            <input type="checkbox" id="ppdbToggle">
+                            <input type="checkbox" name="status" id="ppdbToggle"
+                                {{ $profil->status_ppdb ? 'checked' : '' }}>
                             <span class="slider"></span>
                         </label>
                         <span class="switch-label">BUKA PPDB</span>
@@ -27,21 +28,13 @@
                         <h2>PPDB</h2>
                     </div>
 
-                    <button class="btn btn-primary btn-center"><a href="A+ppdbhead.html"
+                    <button class="btn btn-primary btn-center"><a href="{{ url('admin/panel/ppdbedit') }}"
                             style="text-decoration: none; color: white;"><i class="fas fa-edit"></i> Edit PPDB</a></button>
 
                     <div class="ppdb-info">
-                        <h3 class="ppdb-title">Penerimaan Peserta Didik Baru Tahun Ajaran 2023/2024</h3>
+                        <h3 class="ppdb-title">{{ $profil->kalimat_ppdb }}</h3>
                         <p class="ppdb-desc">
-                            SMK Al-Amien Tegal membuka pendaftaran bagi calon peserta didik baru untuk tahun ajaran
-                            2023/2024.
-                            PPDB ini terbuka untuk lulusan SMP/MTs sederajat dengan berbagai pilihan jurusan yang tersedia.
-                            Proses seleksi dilakukan secara transparan dan objektif berdasarkan kriteria yang telah
-                            ditetapkan.
-                            Kami menyediakan fasilitas lengkap, guru berkualitas, dan kurikulum yang sesuai dengan kebutuhan
-                            industri
-                            untuk mempersiapkan peserta didik menjadi tenaga kerja profesional yang kompeten dan berakhlak
-                            mulia.
+                            {{ $profil->keterangan_ppdb }}
                         </p>
                     </div>
                 </div>
@@ -200,11 +193,27 @@
         // PPDB Toggle Switch
         const ppdbToggle = document.getElementById('ppdbToggle');
         ppdbToggle.addEventListener('change', function() {
-            if (this.checked) {
-                alert('PPDB DI BUKA!');
-            } else {
-                alert('PPDB DI TUTUP!');
-            }
+            const isOpen = this.checked;
+
+            fetch('/admin/panel/ppdbstatus', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                            'content')
+                    },
+                    body: JSON.stringify({
+                        status_ppdb: isOpen ? '1' : '0'
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(isOpen ? 'PPDB DI BUKA!' : 'PPDB DI TUTUP!');
+                })
+                .catch(error => {
+                    alert('Terjadi kesalahan!');
+                    console.error('Error:', error);
+                });
         });
     </script>
 @endsection

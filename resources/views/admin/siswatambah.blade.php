@@ -54,15 +54,6 @@
                             @enderror
                         </div>
 
-                        <div class="form-group">
-                            <label for="email" class="form-label">Email</label>
-                            <input type="email" id="email" name="email" class="form-control"
-                                placeholder="Masukkan email" required>
-                            @error('email')
-                                <span><strong>{{ $message }}</strong></span>
-                            @enderror
-                        </div>
-
                         <button type="submit" class="btn btn-submit">SIMPAN</button>
                     </form>
                 </div>

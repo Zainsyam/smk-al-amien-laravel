@@ -10,7 +10,19 @@ class Tahunajaran extends Model
 {
     use HasFactory, Notifiable;
     protected $fillable = [
-        'kelasjurusan',
         'tahun',
+        'semester',
+        'status',
     ];
+
+    protected $primaryKey = 'idtahunajaran';
+
+    public $timestamps = false;
+
+    protected function casts(): array
+    {
+        return [
+            'status' => 'boolean',
+        ];
+    }
 }

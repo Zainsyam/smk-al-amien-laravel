@@ -10,35 +10,36 @@
             <div class="horizontal-scroll">
                 <div class="vertical-scroll">
 
-                    <button class="btn btn-back">
+                    {{-- <button class="btn btn-back">
                         <i class="fas fa-arrow-left"></i>
-                        <a href="{{ url('admin/panel/matapelajaransimpan') }}" style="text-decoration: none; color: white;">Kembali</a>
-                    </button>
+                        <a href="{{ url('admin/panel/matapelajaransimpan') }}"
+                            style="text-decoration: none; color: white;">Kembali</a>
+                    </button> --}}
 
                     <form id="matapelajaranForm" action="{{ url('admin/panel/matapelajaransimpan') }}" method="POST">
                         @csrf
 
                         <!-- Nama Guru -->
                         <div class="form-group">
-                            <label for="nig" class="form-label">Nama Guru</label>
-                            <select id="nig" name="nig" class="form-control" required>
-                                <option value="">Pilih Guru</option>
+                            <label for="id" class="form-label">Nama Guru</label>
+                            <select id="id" name="id" class="form-control" required>
+                                <option value="" disabled selected>Pilih Guru</option>
                                 @foreach ($key as $data)
-                                    <option value="{{ $data->nig }}">{{ $data->name }}</option>
+                                    <option value="{{ $data->id }}">{{ $data->name }}</option>
                                 @endforeach
                             </select>
                         </div>
 
-                        <!-- Mata Pelajaran -->
                         <div class="form-group">
-                            <label for="mapel" class="form-label">Mata Pelajaran</label>
-                            <input type="text" id="mapel" name="mapel" class="form-control" placeholder="Masukkan Mata Pelajaran" required>
-                        </div>
-
-                        <!-- Kelas -->
-                        <div class="form-group">
-                            <label for="kelas" class="form-label">Kelas/Jurusan</label>
-                            <input type="text" id="kelas" name="kelas" class="form-control" placeholder="Contoh: X TBSM" required>
+                            <label for="kelas" class="form-label">Kelas / Jurusan</label>
+                            <select name="kelas" id="" class="form-control" required>
+                                <option value="" disabled selected>-- Pilih Kelas/Jurusan --</option>
+                                @foreach ($kelas as $value)
+                                    <option value="{{ $value->id }}"
+                                        {{ $value->id == $data->kelas_id ? 'selected' : '' }}>
+                                        {{ $value->namakelas }} </option>
+                                @endforeach
+                            </select>
                         </div>
 
                         <button type="submit" class="btn btn-submit">

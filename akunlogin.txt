@@ -1,0 +1,25 @@
+Login Admin
+link URL Login : http://127.0.0.1:8000/login
+Email/username : admin
+Password : admin
+
+==========================
+
+Login Guru
+link URL Login : http://127.0.0.1:8000/login
+Email/username : guru
+Password : guru
+
+==========================
+
+Login Wali Kelas
+link URL Login : http://127.0.0.1:8000/login
+Email/username : walikelas
+Password : walikelas
+
+==========================
+
+Login Siswa
+link URL Login : http://127.0.0.1:8000/login
+Email/username : sugeng
+Password : sugeng

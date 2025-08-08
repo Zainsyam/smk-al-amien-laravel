@@ -10,29 +10,30 @@
             <div class="horizontal-scroll">
                 <div class="vertical-scroll">
 
-                    <button class="btn btn-back">
-                        <i class="fas fa-arrow-left"></i>
-                        <a href="{{ url('admin/panel/tahunpelajaran') }}" style="text-decoration: none; color: white;">Kembali</a>
-                    </button>
+                    <a href="{{ url('admin/panel/tahunajaran') }}" style="text-decoration: none; color: white;">
+                        <button class="btn btn-back">
+                            <i class="fas fa-arrow-left"></i>
+                            Kembali
+                        </button>
+                    </a>
 
-                    <form id="tahunPelajaranForm" method="POST" action="{{ url('admin/panel/tahunpelajaranupdate/1') }}">
+                    <form id="tahunPelajaranForm" method="POST" action="{{ url('admin/panel/tahunajaranupdate') }}">
                         @csrf
-                        @method('PUT')
 
                         <!-- Tahun Pelajaran -->
                         <div class="form-group">
                             <label for="tahun" class="form-label">Tahun Pelajaran</label>
                             <input type="text" id="tahun" name="tahun" class="form-control"
-                                placeholder="Contoh: 2025/2026" value="2025/2026" required>
+                                placeholder="Contoh: 2025/2026" value="{{ $data->tahun }}" required>
                         </div>
 
                         <!-- Semester -->
                         <div class="form-group">
                             <label for="semester" class="form-label">Semester</label>
                             <select id="semester" name="semester" class="form-control" required>
-                                <option value="">Pilih Semester</option>
-                                <option value="Ganjil" selected>Ganjil</option>
-                                <option value="Genap">Genap</option>
+                                <option value="" disabled selected>Pilih Semester</option>
+                                <option value="Ganjil" {{ $data->semester == 'Ganjil' ? 'selected' : '' }}>Ganjil</option>
+                                <option value="Genap" {{ $data->semester == 'Genap' ? 'selected' : '' }}>Genap</option>
                             </select>
                         </div>
 

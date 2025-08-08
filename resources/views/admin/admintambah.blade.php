@@ -11,8 +11,11 @@
             <div class="horizontal-scroll">
                 <div class="vertical-scroll">
 
-                    <button class="btn btn-back"><i class="fas fa-arrow-left"></i><a href="A-useradmin.html"
-                            style="text-decoration: none; color: white;">Kembali</a></button>
+                    <a href="{{ url('admin/panel/admin') }}" style="text-decoration: none; color: white;">
+                        <button class="btn btn-back">
+                            <i class="fas fa-arrow-left"></i>Kembali
+                        </button>
+                    </a>
 
                     <form action="{{ url('admin/panel/adminsimpan') }}" id="studentForm" method="POST">
                         @csrf
@@ -40,25 +43,12 @@
                             @enderror
                         </div>
 
-                        <!-- Email -->
-                        <div class="form-group">
-                            <label for="email" class="form-label">Email</label>
-                            <input type="email" id="email" name="email" class="form-control"
-                                placeholder="Masukkan email anda" required>
-                            @error('email')
-                                <span>
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-
-
                         <!-- Keterangan -->
                         <div class="form-group">
                             <label for="status" class="form-label">Status</label>
                             <select id="status" class="form-control" name="status" required>
-                                <option value="">Status</option>
-                                <option value="Tata-Usaha">Tata Usaha</option>
+                                <option value="" selected disabled>Status</option>
+                                <option value="Tata Usaha">Tata Usaha</option>
                                 <option value="Bendahara">Bendahara</option>
                                 <option value="Sekretaris">Sekretaris</option>
                             </select>

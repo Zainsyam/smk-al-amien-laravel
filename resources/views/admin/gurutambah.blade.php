@@ -12,10 +12,10 @@
 
                     <button class="btn btn-back">
                         <i class="fas fa-arrow-left"></i>
-                        <a href="{{ url('panel/guru') }}" style="text-decoration: none; color: white;">Kembali</a>
+                        <a href="{{ url('admin/panel/guru') }}" style="text-decoration: none; color: white;">Kembali</a>
                     </button>
 
-                    <form action="{{ url('panel/gurusimpan') }}" method="POST">
+                    <form action="{{ url('admin/panel/gurusimpan') }}" method="POST">
                         @csrf
 
                         <!-- NIG -->
@@ -64,16 +64,6 @@
                             <input type="text" id="password" name="password" class="form-control"
                                 placeholder="Masukkan password" required>
                             @error('password')
-                                <span><strong>{{ $message }}</strong></span>
-                            @enderror
-                        </div>
-
-                        <!-- Email -->
-                        <div class="form-group">
-                            <label for="email" class="form-label">Email</label>
-                            <input type="email" id="email" name="email" class="form-control"
-                                placeholder="Masukkan email" required>
-                            @error('email')
                                 <span><strong>{{ $message }}</strong></span>
                             @enderror
                         </div>

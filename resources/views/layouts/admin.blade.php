@@ -4,31 +4,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SIAS SMK Al-Amien Tegal Prenduan</title>
-    <link rel="shortcut icon" href="/image/logo2.png" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ asset('assets/image/logo2.png') }}" type="image/x-icon">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.22.1/dist/sweetalert2.min.css">
+
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+
     <style>
-        .text-danger{
+        .text-danger {
             color: red;
         }
-    </style>
 
+        .btn-hidden {
+            display: none !important;
+        }
+    </style>
+    @yield('styles')
 </head>
 
 <body>
     <header>
         <div class="user-info">
             <div class="user-avatar">
-                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Avatar">
+                @php
+                    $user = auth()->user();
+                    if (
+                        $user->siswa &&
+                        $user->siswa->photo &&
+                        file_exists(public_path('uploads/foto/' . $user->siswa->photo))
+                    ) {
+                        $url = asset('uploads/foto/' . $user->siswa->photo);
+                    } elseif (
+                        $user->guru &&
+                        $user->guru->photo &&
+                        file_exists(public_path('uploads/foto/' . $user->guru->photo))
+                    ) {
+                        $url = asset('uploads/foto/' . $user->guru->photo);
+                    } elseif (
+                        $user->staff &&
+                        $user->staff->photo &&
+                        file_exists(public_path('uploads/foto/' . $user->staff->photo))
+                    ) {
+                        $url = asset('uploads/foto/' . $user->staff->photo);
+                    } elseif (
+                        $user->walikelas &&
+                        $user->walikelas->guru &&
+                        $user->walikelas->guru->photo &&
+                        file_exists(public_path('uploads/foto/' . $user->walikelas->guru->photo))
+                    ) {
+                        $url = asset('uploads/foto/' . $user->walikelas->guru->photo);
+                    } else {
+                        $url = asset('uploads/foto/default.png');
+                    }
+                @endphp
+
+                <img src="{{ $url }}" alt="User Avatar">
             </div>
             <div class="user-details">
-                <div class="user-name">{{ auth()->user()->name }}</div>
-                <div class="user-role">{{ auth()->user()->nig }}</div>
-                <div class="user-role">{{ auth()->user()->status }}</div>
+                @if ($siswa = $user->siswa)
+                    <div class="user-name">{{ ucwords($siswa->name) }}</div>
+                    <div class="user-role">{{ $siswa->nis }}</div>
+                    <div class="user-role">{{ $siswa->kelas->namakelas }}</div>
+                @elseif ($guru = $user->guru)
+                    <div class="user-name">{{ $guru->name }}</div>
+                    <div class="user-role">{{ $guru->nig }}</div>
+                    <div class="user-role">{{ $guru->matapelajaran }}</div>
+                @elseif ($staff = $user->staff)
+                    <div class="user-name">{{ $staff->name }}</div>
+                    <div class="user-role">{{ $staff->nig }}</div>
+                    <div class="user-role">{{ $staff->status }}</div>
+                @elseif ($walikelas = $user->walikelas)
+                    <div class="user-name">{{ $walikelas->name }}</div>
+                    <div class="user-role">{{ $walikelas->nig }}</div>
+                    <div class="user-role">Wali Kelas {{ $walikelas->kelas->namakelas }}</div>
+                @endif
             </div>
         </div>
+
 
         <div class="school-info">
             <div class="school-name">SMK Al-Amien Tegal</div>
@@ -44,14 +101,13 @@
     <div class="main-container">
         <nav class="sidebar" id="sidebar">
             <ul class="nav-menu">
-                <li class="nav-item {{ Request::is('panel') ? 'active' : '' }}">
-                    <a href="{{ url('panel') }}">
-                        <i class="fas fa-tachometer-alt"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-
                 @if (auth()->user()->role == 'Admin')
+                    <li class="nav-item {{ Request::is('panel') ? 'active' : '' }}">
+                        <a href="{{ url('panel') }}">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
                     <li class="nav-item">
                         <a href="#" id="userMenuBtn">
                             <i class="fas fa-users-cog"></i>
@@ -191,26 +247,26 @@
                 @endif
 
                 @if (auth()->user()->role == 'Guru')
-                    <li class="nav-item {{ Request::is('panel/jammengajar*') ? 'active' : '' }}">
-                        <a href="{{ url('admin/panel/jammengajar') }}">
+                    <li class="nav-item {{ Request::is('guru/jadwalmengajar*') ? 'active' : '' }}">
+                        <a href="{{ url('guru/jadwalmengajar') }}">
                             <i class="fas fa-calendar-alt"></i>
                             <span>Jadwal Mengajar</span>
                         </a>
                     </li>
-                    <li class="nav-item {{ Request::is('panel/inputnilai*') ? 'active' : '' }}">
-                        <a href="{{ url('admin/panel/inputnilai') }}">
+                    <li class="nav-item {{ Request::is('guru/inputnilai*') ? 'active' : '' }}">
+                        <a href="{{ url('guru/inputnilai') }}">
                             <i class="fas fa-book-open"></i>
                             <span>Input Nilai</span>
                         </a>
                     </li>
-                    <li class="nav-item {{ Request::is('panel/nilaiaktif*') ? 'active' : '' }}">
-                        <a href="{{ url('admin/panel/nilaiaktif') }}">
+                    <li class="nav-item {{ Request::is('guru/nilaiafektif*') ? 'active' : '' }}">
+                        <a href="{{ url('guru/nilaiafektif') }}">
                             <i class="fas fa-book-open"></i>
                             <span>Nilai Afektif & Psikomotorik</span>
                         </a>
                     </li>
-                    <li class="nav-item {{ Request::is('panel/absensiswa*') ? 'active' : '' }}">
-                        <a href="{{ url('admin/panel/absensiswa') }}">
+                    <li class="nav-item {{ Request::is('guru/absensisiswa*') ? 'active' : '' }}">
+                        <a href="{{ url('guru/absensisiswa') }}">
                             <i class="fas fa-book"></i>
                             <span>Absensi Siswa</span>
                         </a>
@@ -218,20 +274,26 @@
                 @endif
 
                 @if (auth()->user()->role == 'Wali Kelas')
-                    <li class="nav-item {{ Request::is('panel/rekapabsensi*') ? 'active' : '' }}">
-                        <a href="{{ url('admin/panel/rekapabsensi') }}">
+                    <li class="nav-item {{ Request::is('panel') ? 'active' : '' }}">
+                        <a href="{{ url('panel') }}">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {{ Request::is('walikelas/rekapabsensi*') ? 'active' : '' }}">
+                        <a href="{{ url('walikelas/rekapabsensi') }}">
                             <i class="fas fa-book-open"></i>
                             <span>Rekap Absensi</span>
                         </a>
                     </li>
-                    <li class="nav-item {{ Request::is('panel/nilaisiswa*') ? 'active' : '' }}">
-                        <a href="{{ url('admin/panel/nilaisiswa') }}">
+                    <li class="nav-item {{ Request::is('walikelas/nilaisiswa*') ? 'active' : '' }}">
+                        <a href="{{ url('walikelas/nilaisiswa') }}">
                             <i class="fas fa-book"></i>
                             <span>Nilai Siswa</span>
                         </a>
                     </li>
-                    <li class="nav-item {{ Request::is('panel/afektifpsikomotorik*') ? 'active' : '' }}">
-                        <a href="{{ url('admin/panel/afektifpsikomotorik') }}">
+                    <li class="nav-item {{ Request::is('walikelas/afektifpsikomotorik*') ? 'active' : '' }}">
+                        <a href="{{ url('walikelas/afektifpsikomotorik') }}">
                             <i class="fas fa-book"></i>
                             <span>Afektif & Psikomotorik Siswa</span>
                         </a>
@@ -239,20 +301,26 @@
                 @endif
 
                 @if (auth()->user()->role == 'Siswa')
-                    <li class="nav-item {{ Request::is('panel/datapribadi*') ? 'active' : '' }}">
-                        <a href="{{ url('admin/panel/datapribadi') }}">
+                    <li class="nav-item {{ Request::is('panel') ? 'active' : '' }}">
+                        <a href="{{ url('panel') }}">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {{ Request::is('siswa/datapribadi*') ? 'active' : '' }}">
+                        <a href="{{ url('siswa/datapribadi') }}">
                             <i class="fas fa-user"></i>
                             <span>Data Pribadi</span>
                         </a>
                     </li>
-                    <li class="nav-item {{ Request::is('panel/rekapabsensi*') ? 'active' : '' }}">
-                        <a href="{{ url('admin/panel/rekapabsensi') }}">
+                    <li class="nav-item {{ Request::is('siswa/rekapabsensi*') ? 'active' : '' }}">
+                        <a href="{{ url('siswa/rekapabsensi') }}">
                             <i class="fas fa-book"></i>
                             <span>Rekap Absensi</span>
                         </a>
                     </li>
-                    <li class="nav-item {{ Request::is('panel/jadwalpelajaran*') ? 'active' : '' }}">
-                        <a href="{{ url('admin/panel/jadwalpelajaran') }}">
+                    <li class="nav-item {{ Request::is('siswa/jadwal*') ? 'active' : '' }}">
+                        <a href="{{ url('siswa/jadwal') }}">
                             <i class="fas fa-calendar-alt"></i>
                             <span>Jadwal Pelajaran</span>
                         </a>
@@ -260,22 +328,20 @@
                 @endif
 
                 <li class="nav-item logout">
-                    <a href="{{ url('logout') }}">
+                    <a href="{{ url('login') }}">
                         <i class="fas fa-sign-out-alt"></i>
                         <span>Log Out</span>
                     </a>
                 </li>
             </ul>
-            <!-- <div class="sidebar-footer">
-                Versi 1.0.0
-            </div> -->
+            
         </nav>
 
         @yield('content')
     </div>
 
     <footer>
-        <p>Hak Cipta &copy; <span id="currentYear"></span> SMK Al-Amien Tegal Prenduan. All Rights Reserved.</p>
+        <p>Hak Cipta &copy; {{ date('Y') }} SMK Al-Amien Tegal Prenduan. All Rights Reserved.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.22.1/dist/sweetalert2.all.min.js"></script>
@@ -300,13 +366,179 @@
         </script>
     @endif
 
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- DataTables core -->
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+
+    <!-- Ekspor dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <script>
         $(document).ready(function() {
             $('#datatable').DataTable();
+
+            const title = "{{ $titleExport ?? 'Data Kelas' }}";
+
+            let exportExcel = $('#dataExcel').DataTable({
+                dom: 't',
+                paging: false,
+                searching: false,
+                info: false,
+                ordering: false,
+                buttons: [{
+                    extend: 'excelHtml5',
+                    className: 'btn-hidden-excel',
+                    text: 'Export Excel',
+                    title: title,
+                    exportOptions: {
+                        columns: ':visible'
+                    }
+                }],
+                responsive: true
+            });
+
+            let exportExcelFull = $('#dataExcelFull').DataTable({
+                dom: 'frtip',
+                buttons: [{
+                    extend: 'excelHtml5',
+                    className: 'btn-hidden-excel',
+                    text: 'Export Excel',
+                    title: title,
+                    exportOptions: {
+                        columns: function(idx, data, node) {
+                            return idx < $('#dataExcelFull thead th').length - 1;
+                        },
+                        format: {
+                            body: function(data, row, column, node) {
+                                const img = $('img', node);
+                                if (img.length) {
+                                    return img.attr('src');
+                                }
+
+                                return $(node).text().trim();
+                            }
+                        }
+                    }
+                }],
+                responsive: true
+            });
+
+            let table = $('#attendance-table').DataTable({
+                dom: 't',
+                paging: false,
+                searching: false,
+                info: false,
+                ordering: false,
+                buttons: [{
+                    extend: 'print',
+                    className: 'btn-hidden',
+                    text: 'Cetak PDF',
+                    title: '',
+                    customize: function(win) {
+                        const header = document.getElementById('custom-header').innerHTML;
+
+                        $(win.document.body)
+                            .prepend('<div style="text-align:center; margin-bottom:20px;">' +
+                                header + '</div>');
+
+                        let css = `
+                            th, td {
+                                border: 1px solid #1B5E20 !important; /* border sama dengan warna bg */
+                            }
+                            th {
+                                background-color: #1B5E20 !important;
+                                color: white !important;
+                                font-weight: bold;
+                                -webkit-print-color-adjust: exact !important;
+                                print-color-adjust: exact !important;
+                            }
+                            table {
+                                border-collapse: collapse !important;
+                                width: 100% !important;
+                                font-size: 10pt;
+                            }
+                        `;
+
+                        const ths = $(win.document.body).find('table thead tr th');
+                        const lastThText = ths.last().text().trim().toLowerCase();
+
+                        if (lastThText === 'aksi') {
+                            css += `
+                                th:last-child,
+                                td:last-child {
+                                    display: none !important;
+                                }
+                            `;
+                        }
+
+                        const style = win.document.createElement('style');
+                        style.innerHTML = css;
+                        win.document.head.appendChild(style);
+                    }
+                }],
+                responsive: true
+            });
+
+            let ppdb = $('#dataPpdb').DataTable({
+                dom: 'frtip',
+                buttons: [{
+                    extend: 'excelHtml5',
+                    text: 'Export ke Excel',
+                    title: 'Data PPDB',
+                    className: 'btn-hidden-excel',
+                    exportOptions: {
+                        columns: function(idx, data, node) {
+                            return idx < $('#dataPpdb thead th').length - 1;
+                        },
+                        format: {
+                            body: function(data, row, column, node) {
+                                const link = $('a', node);
+                                if (link.length) {
+                                    return link.attr('href');
+                                }
+
+                                const img = $('img', node);
+                                if (img.length) {
+                                    return img.attr('src');
+                                }
+
+                                const span = $('button span', node);
+                                if (span.length) {
+                                    return span.text()
+                                        .trim();
+                                }
+
+                                return $(node).text().trim();
+                            }
+                        }
+                    }
+                }]
+            });
+
+            $('#exportPpdb').on('click', function() {
+                ppdb.button('.buttons-excel').trigger();
+            });
+
+
+            $('#cetakAbsensi').on('click', function() {
+                table.button('.buttons-print').trigger();
+            });
+
+            $('#exportExcel').on('click', function() {
+                exportExcel.button('.buttons-excel').trigger();
+            });
+
+            $('#exportExcelFull').on('click', function() {
+                exportExcelFull.button('.buttons-excel').trigger();
+            });
         });
     </script>
 
@@ -384,27 +616,32 @@
             const profilSubmenu = document.getElementById('profilSubmenu');
             const profilArrow = document.getElementById('profilArrow');
 
-            userMenuBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                userMenuSubmenu.classList.toggle('show');
-                userMenuArrow.classList.toggle('fa-chevron-down');
-                userMenuArrow.classList.toggle('fa-chevron-up');
-            });
+            if (userMenuBtn) {
+                userMenuBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    userMenuSubmenu.classList.toggle('show');
+                    userMenuArrow.classList.toggle('fa-chevron-down');
+                    userMenuArrow.classList.toggle('fa-chevron-up');
+                });
+            }
 
-            dataMasterBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                dataMasterSubmenu.classList.toggle('show');
-                dataMasterArrow.classList.toggle('fa-chevron-down');
-                dataMasterArrow.classList.toggle('fa-chevron-up');
-            });
+            if (dataMasterBtn) {
+                dataMasterBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    dataMasterSubmenu.classList.toggle('show');
+                    dataMasterArrow.classList.toggle('fa-chevron-down');
+                    dataMasterArrow.classList.toggle('fa-chevron-up');
+                });
+            }
 
-
-            profilBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                profilSubmenu.classList.toggle('show');
-                profilArrow.classList.toggle('fa-chevron-down');
-                profilArrow.classList.toggle('fa-chevron-up');
-            });
+            if (profilBtn) {
+                profilBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    profilSubmenu.classList.toggle('show');
+                    profilArrow.classList.toggle('fa-chevron-down');
+                    profilArrow.classList.toggle('fa-chevron-up');
+                });
+            }
 
             // Add active class to clicked nav item
             const navItems = document.querySelectorAll('.nav-item:not(.logout)');
@@ -431,7 +668,7 @@
             });
 
             // Set current year in footer
-            document.getElementById('currentYear').textContent = new Date().getFullYear();
+            // document.getElementById('currentYear').textContent = new Date().getFullYear();
 
             // Responsive adjustments
             function handleResize() {

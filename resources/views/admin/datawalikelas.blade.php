@@ -30,28 +30,30 @@
                         </thead>
                         <tbody>
                             @foreach ($data as $item)
-
-                            <tr class="animated delay-1">
-                                <td> {{ $loop->iteration }}</td>
-                                <td> {{ $item->nig }} </td>
-                                <td> {{ $item->name }} </td>
-                                <td> {{ $item->kelas }} </td>
-                                <td> {{ $item->phone }} </td>
-                                <td class="action-cell">
-                                    <button class="btn-action btn-edit" title="Edit">
-                                        <a href="{{ url('admin/panel/datawalikelasedit/'.$item->id ) }}" style="color: white;">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                    </button>
-                                    <form action="{{ url('admin/panel/datawalikelashapus/'.$item->id ) }}" method="POST" style="display: inline;" onsubmit="return confirm('Yakin ingin menghapus data ini?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-action btn-delete" title="Hapus">
-                                            <i class="fas fa-trash"></i>
+                                <tr class="animated delay-1">
+                                    <td> {{ $loop->iteration }}</td>
+                                    <td> {{ $item->nig }} </td>
+                                    <td> {{ $item->name }} </td>
+                                    <td> {{ $item->kelas?->namakelas ?? '' }} </td>
+                                    <td> {{ $item->guru->phone }} </td>
+                                    <td class="action-cell">
+                                        <button class="btn-action btn-edit" title="Edit">
+                                            <a href="{{ url('admin/panel/datawalikelasedit/' . $item->id) }}"
+                                                style="color: white;">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
                                         </button>
-                                    </form>
-                                </td>
-                            </tr>
+                                        <form action="{{ url('admin/panel/datawalikelashapus/' . $item->id) }}"
+                                            method="POST" style="display: inline;"
+                                            onsubmit="return confirm('Yakin ingin menghapus data ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-action btn-delete" title="Hapus">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
                             @endforeach
 
                             <!-- Tambahkan baris dummy lainnya jika diperlukan -->

@@ -4,12 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beranda</title>
-    <link rel="shortcut icon" href="/image/logo2.png" type="image/x-icon">
+    <title>SMK Al-Amien Tegal</title>
+    <link rel="shortcut icon" href="{{ asset('assets/image/logo2.png') }}" type="image/x-icon">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.22.1/dist/sweetalert2.min.css">
+    
 </head>
 
 <body>
@@ -36,29 +37,241 @@
 
     @yield('content')
 
+    <style>
+        
+        /* Footer */
+        footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 60px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 3px;
+            background: white;
+            bottom: 0;
+            left: 0;
+        }
+
+        .contact-info {
+            margin-bottom: 20px;
+        }
+
+        .contact-info p {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .contact-info i {
+            margin-right: 10px;
+            color: white;
+            width: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            background: rgb(11, 218, 11);
+            transform: translateY(-3px);
+        }
+
+        .map-container {
+            height: 200px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width:576px){
+
+            /* Footer */
+        footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 55px 0 25px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .footer-column h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            position: relative;
+            padding-bottom: 9px;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 3px;
+            background: white;
+            bottom: 0;
+            left: 0;
+        }
+
+        .footer-column p{
+            font-size: 12px;
+            margin-bottom: 8px
+        }
+
+        .contact-info {
+            margin-bottom: 10px;
+        }
+
+        .contact-info p {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            font-size: 11px
+        }
+
+        .contact-info i {
+            margin-right: 10px;
+            color: white;
+            width: 10px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            background: rgb(11, 218, 11);
+            transform: translateY(-3px);
+        }
+
+        .map-container {
+            width: 340px;
+            height: 110px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            font-size: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        }
+    </style>
     <!-- Footer -->
     <footer>
         <div class="container">
             <div class="footer-content">
                 <div class="footer-column">
                     <h3>Tentang Kami</h3>
-                    <p>SMK Al-Amien Tegal adalah sekolah kejuruan yang berkomitmen untuk menghasilkan lulusan yang
-                        kompeten di bidangnya dan berakhlak mulia.</p>
+                    <p style="text-align: justify">
+                        {{ $tentang
+                            ? $tentang->deskripsi
+                            : 'SMK Al-Amien Tegal adalah sekolah kejuruan yang berkomitmen untuk menghasilkan lulusan yang
+                                kompeten di bidangnya dan berakhlak mulia.' }}
+                    </p>
                     <div class="social-links">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="{{ $tentang ? $tentang->fb : '#' }}"><i class="fab fa-facebook-f"></i></a>
+                        <a href="{{ $tentang ? $tentang->twitter : '#' }}"><i class="fab fa-tiktok"></i></a>
+                        <a href="{{ $tentang ? $tentang->instagram : '#' }}"><i class="fab fa-instagram"></i></a>
+                        <a href="{{ $tentang ? $tentang->youtube : '#' }}"><i class="fab fa-youtube"></i></a>
                     </div>
                 </div>
 
                 <div class="footer-column">
                     <h3>Kontak Kami</h3>
                     <div class="contact-info">
-                        <p><i class="fas fa-map-marker-alt"></i> Jl. Pendidikan No. 123, Tegal, Jawa Tengah</p>
-                        <p><i class="fas fa-phone"></i> (0283) 1234567</p>
-                        <p><i class="fas fa-envelope"></i> info@smkal-amientegal.sch.id</p>
-                        <p><i class="fas fa-clock"></i> Senin-Jumat: 07.00 - 16.00 WIB</p>
+                        <p><i class="fas fa-map-marker-alt"></i>
+                            {{ $tentang ? $tentang->alamat : 'Jl. Pendidikan No. 123, Tegal, Jawa Tengah' }}</p>
+                        <p><i class="fas fa-phone"></i> {{ $tentang ? $tentang->nohp : '(0283) 1234567' }}</p>
+                        <p><i class="fas fa-envelope"></i>
+                            {{ $tentang ? $tentang->email : 'info@smkal-amientegal.sch.id' }}</p>
+                        <p><i class="fas fa-clock"></i>
+                            {{ $tentang ? $tentang->waktu : 'Senin-Jumat: 07.00 - 16.00 WIB' }}</p>
                     </div>
                 </div>
 
@@ -66,7 +279,7 @@
                     <h3>Peta Lokasi</h3>
                     <div class="map-container">
                         <iframe
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.521260322283!2d106.8195613507864!3d-6.194741395493371!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f5390917b759%3A0x6b45e839560a85ab!2sMonumen%20Nasional!5e0!3m2!1sen!2sid!4v1623191098046!5m2!1sen!2sid"
+                            src="{{ $tentang ? $tentang->gmaps : 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.521260322283!2d106.8195613507864!3d-6.194741395493371!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f5390917b759%3A0x6b45e839560a85ab!2sMonumen%20Nasional!5e0!3m2!1sen!2sid!4v1623191098046!5m2!1sen!2sid' }}"
                             allowfullscreen="" loading="lazy"></iframe>
                     </div>
                 </div>

@@ -1,16 +1,13 @@
 @extends('layouts.admin')
 @section('content')
- <main class="content" id="mainContent">
-            <div class="content-header">
-                <h1 class="content-title">Rekapitulasi Absensi</h1>
-            </div>
+    <main class="content" id="mainContent">
+        <div class="content-header">
+            <h1 class="content-title">Rekapitulasi Absensi</h1>
+        </div>
 
-            <div class="card">
-                    <div class="horizontal-scroll">
-                    <div class="vertical-scroll"> 
-
-                    
-                    
+        <div class="card">
+            <div class="horizontal-scroll">
+                <div class="vertical-scroll">
                     <div class="table-container">
                         <table id="attendance-table" border="0">
                             <thead>
@@ -27,24 +24,24 @@
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>20230001</td>
-                                    <td>Ahmad Fauzi</td>
-                                    <td>X TBSM</td>
-                                    <td class="hadir">2</td>
-                                    <td class="alpa">2</td>
-                                    <td class="izin">1</td>
-                                    <td class="sakit">0</td>
-                                    <td class="pulang">0</td>
+                                    <td>{{ $siswa->nis }}</td>
+                                    <td>{{ $siswa->name }}</td>
+                                    <td>{{ $siswa?->kelas?->namakelas ?? 'No Data' }}</td>
+                                    <td class="hadir">{{ $data->total_hadir ?? 0 }}</td>
+                                    <td class="alpa">{{ $data->total_alpa ?? 0 }}</td>
+                                    <td class="izin">{{ $data->total_izin ?? 0 }}</td>
+                                    <td class="sakit">{{ $data->total_sakit ?? 0 }}</td>
+                                    <td class="pulang">{{ $data->total_pulang ?? 0 }}</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
-                    
+
                 </div>
 
 
-                    </div>
-                    </div>
-            
-        </main>
+            </div>
+        </div>
+
+    </main>
 @endsection

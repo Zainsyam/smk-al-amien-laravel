@@ -670,7 +670,7 @@
             <div class="horizontal-scroll">
                 <div class="vertical-scroll">
 
-                    <button class="btn btn-back"><i class="fas fa-arrow-left"></i><a href="A-psprofil.html"
+                    <button class="btn btn-back"><i class="fas fa-arrow-left"></i><a href="{{ url('admin/panel/profil') }}"
                             style="text-decoration: none; color: white;"> Kembali</a></button>
 
                     <h2 class="card-title">Sambutan Kepala Sekolah</h2>

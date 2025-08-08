@@ -15,15 +15,15 @@
                         <a href="{{ url('admin/panel/walikelas') }}" style="text-decoration: none; color: white;">Kembali</a>
                     </button>
 
-                    <form action="{{ url('admin/panel/walikelasupdate/' . $walikelas->id) }}" method="POST">
+                    <form action="{{ url('admin/panel/walikelasupdate/' . $walikelas->user->id) }}" method="POST">
                         @csrf
                         @method('PUT')
 
                         <!-- NIG -->
                         <div class="form-group">
                             <label for="nig" class="form-label">Nomor Induk Guru (NIG)</label>
-                            <input type="number" id="nig" name="nig" class="form-control"
-                                value="{{ $walikelas->nig }}" required>
+                            <input type="number" id="nig" class="form-control" value="{{ $walikelas->nig }}"
+                                readonly>
                             @error('nig')
                                 <span><strong>{{ $message }}</strong></span>
                             @enderror
@@ -32,8 +32,8 @@
                         <!-- Nama -->
                         <div class="form-group">
                             <label for="name" class="form-label">Nama Lengkap</label>
-                            <input type="text" id="name" name="name" class="form-control"
-                                value="{{ $walikelas->name }}" required>
+                            <input type="text" id="name" class="form-control" value="{{ $walikelas->name }}"
+                                readonly>
                             @error('name')
                                 <span><strong>{{ $message }}</strong></span>
                             @enderror
@@ -43,7 +43,7 @@
                         <div class="form-group">
                             <label for="username" class="form-label">Username</label>
                             <input type="text" id="username" name="username" class="form-control"
-                                value="{{ $walikelas->username }}" required>
+                                value="{{ $walikelas->user->username }}" required>
                             @error('username')
                                 <span><strong>{{ $message }}</strong></span>
                             @enderror
@@ -55,16 +55,6 @@
                             <input type="text" id="password" name="password" class="form-control"
                                 placeholder="Masukkan password baru">
                             @error('password')
-                                <span><strong>{{ $message }}</strong></span>
-                            @enderror
-                        </div>
-
-                        <!-- Email -->
-                        <div class="form-group">
-                            <label for="email" class="form-label">Email</label>
-                            <input type="email" id="email" name="email" class="form-control"
-                                value="{{ $walikelas->email }}" required>
-                            @error('email')
                                 <span><strong>{{ $message }}</strong></span>
                             @enderror
                         </div>

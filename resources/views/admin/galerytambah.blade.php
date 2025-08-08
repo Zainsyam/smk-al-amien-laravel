@@ -650,7 +650,7 @@
             <div class="horizontal-scroll">
             <div class="vertical-scroll">
 
-            <button class="btn btn-back"><i class="fas fa-arrow-left"></i><a href="A-psjurusan&ekstra.html" style="text-decoration: none; color: white;"> Kembali</a></button>
+            <button class="btn btn-back"><i class="fas fa-arrow-left"></i><a href="{{ url('admin/panel/jurusan') }}" style="text-decoration: none; color: white;"> Kembali</a></button>
 
             <h2 class="card-title" >
                 GALERI

@@ -16,32 +16,30 @@
                             Kembali
                         </a>
                     </button>
+
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul>
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     <form action="{{ url('admin/panel/jadwalpelajaransimpan') }}" method="POST">
                         @csrf
-
-                        <!-- Kelas/Jurusan -->
-                        <div class="form-group mb-3">
-                            <label for="kelasjurusan" class="form-label">Kelas/Jurusan</label>
-                            <select name="kelasJurusan" id="" class="form-control">
-                                <option value="">Kelas/Jurusan</option>
-                                @foreach ($kelas as $item)
-                                    <option value="{{ $item->id }}">{{$item->kelas}}</option>
-                                @endforeach
-                            </select>
-
-                        </div>
 
                         <!-- Hari -->
                         <div class="form-group mb-3">
                             <label for="hari" class="form-label">Hari</label>
                             <select id="hari" name="hari" class="form-control" required>
-                                <option value="">Pilih Hari</option>
-                                <option value="Senin">Senin</option>
-                                <option value="Selasa">Selasa</option>
-                                <option value="Rabu">Rabu</option>
-                                <option value="Kamis">Kamis</option>
-                                <option value="Jumat">Jumat</option>
-                                <option value="Sabtu">Sabtu</option>
+                                <option value="" selected disabled>Pilih Hari</option>
+                                <option value="sabtu">Sabtu</option>
+                                <option value="ahad">Ahad</option>
+                                <option value="senin">Senin</option>
+                                <option value="selasa">Selasa</option>
+                                <option value="rabu">Rabu</option>
+                                <option value="kamis">Kamis</option>
                             </select>
                         </div>
 
@@ -49,33 +47,31 @@
                         <div class="form-group mb-3">
                             <label for="jam" class="form-label">Jam</label>
                             <select id="jam" name="jam" class="form-control" required>
-                                <option value="">Pilih Jam</option>
-                                @for ($i = 1; $i <= 12; $i++)
-                                    <option value="Jam {{ $i }}">Jam {{ $i }}</option>
+                                <option value="" disabled selected>Pilih Jam</option>
+                                @for ($i = 1; $i <= 8; $i++)
+                                    <option value="{{ $i }}">Jam ke {{ $i }}</option>
                                 @endfor
                             </select>
+                        </div>
+
+                        <!-- Kelas/Jurusan -->
+                        <div class="form-group mb-3">
+                            <label for="kelasjurusan" class="form-label">Kelas/Jurusan</label>
+                            <select id="kelasJurusan" class="form-control">
+                                <option value="" selected disabled>Kelas/Jurusan</option>
+                                @foreach ($kelas as $item)
+                                    <option value="{{ $item->id }}">{{ $item->namakelas }}</option>
+                                @endforeach
+                            </select>
+
                         </div>
 
                         <!-- Mata Pelajaran -->
                         <div class="form-group mb-3">
                             <label for="matapelajaran" class="form-label">Mata Pelajaran</label>
-                            <select name="matapelajaran" class="form-control" id="">
+                            <select name="matapelajaran" class="form-control" id="matapelajaran">
                                 <option value="">Pilih Mapel</option>
-                                @foreach ($key as $data)
-                                    <option value="{{ $data->id }}">{{ $data->mapel }}</option>
-                                @endforeach
                             </select>
-
-
-                        </div>
-
-
-
-                        <!-- Waktu -->
-                        <div class="form-group mb-4">
-                            <label for="waktu" class="form-label">Waktu</label>
-                            <input type="text" id="waktu" name="waktu" class="form-control"
-                                placeholder="Contoh: 07:00 - 08:30" required>
                         </div>
 
                         <button type="submit" class="btn btn-primary">
@@ -87,4 +83,23 @@
             </div>
         </div>
     </main>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $('#kelasJurusan').on('change', function() {
+            var kelasId = $(this).val();
+            if (kelasId) {
+                $.ajax({
+                    url: '/admin/panel/matapelajaran/' + kelasId,
+                    type: 'GET',
+                    success: function(data) {
+                        $('#matapelajaran').html(data);
+                    },
+                    error: function() {
+                        alert('Gagal mengambil data mata pelajaran');
+                    }
+                });
+            }
+        });
+    </script>
 @endsection

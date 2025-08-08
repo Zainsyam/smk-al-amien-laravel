@@ -17,34 +17,20 @@
 
                     <div class="majors-container">
                         <!-- Jurusan 1 -->
-                        <div class="major-card">
-                            <button class="btn btn-primary major-edit-btn"><a href="A+jurusan.html"
-                                    style="text-decoration: none; color: white;"><i class="fas fa-edit"></i> Edit
-                                    Jurusan</a></button>
-                            <img src="https://source.unsplash.com/random/600x400/?computer,technology" alt="Jurusan TKJ"
-                                class="major-image">
-                            <h3 class="major-name">Otomotif</h3>
-                            <p class="major-desc">
-                                Jurusan TKJ mempelajari tentang perakitan, instalasi, perbaikan, dan perawatan komputer,
-                                serta pengembangan jaringan komputer. Siswa akan dibekali dengan sertifikasi kompetensi
-                                seperti MikroTik dan Cisco untuk meningkatkan daya saing di dunia kerja.
-                            </p>
-                        </div>
-
-                        <!-- Jurusan 2 -->
-                        <div class="major-card">
-                            <button class="btn btn-primary major-edit-btn"><a href="A+jurusan.html"
-                                    style="text-decoration: none; color: white;"><i class="fas fa-edit"></i> Edit
-                                    Jurusan</a></button>
-                            <img src="https://source.unsplash.com/random/600x400/?accounting,finance"
-                                alt="Jurusan Akuntansi" class="major-image">
-                            <h3 class="major-name">Teknik Pengolahan Hasil Pertanian</h3>
-                            <p class="major-desc">
-                                Jurusan Akuntansi mempersiapkan siswa untuk menguasai siklus akuntansi perusahaan jasa,
-                                dagang, dan manufaktur. Siswa akan belajar membuat laporan keuangan, mengoperasikan
-                                software akuntansi, dan memahami perpajakan untuk siap bekerja di berbagai sektor bisnis.
-                            </p>
-                        </div>
+                        @foreach ($jurusans as $jurusan)
+                            <div class="major-card">
+                                <button class="btn btn-primary major-edit-btn"><a
+                                        href="{{ url('admin/panel/jurusanedit', $jurusan->id) }}"
+                                        style="text-decoration: none; color: white;"><i class="fas fa-edit"></i> Edit
+                                        Jurusan</a></button>
+                                <img src="{{ asset('storage/' . $jurusan->foto) }}" alt="{{ $jurusan->namajurusan }}"
+                                    class="major-image">
+                                <h3 class="major-name">{{ $jurusan->namajurusan }}</h3>
+                                <p class="major-desc">
+                                    {{ $jurusan->deskripsi }}
+                                </p>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
 
@@ -116,7 +102,7 @@
                                     </form>
                                 </div>
 
-                                <img src="{{ asset('/uploads/galery/'. $item->gambar) }}" alt="Kegiatan Sekolah"
+                                <img src="{{ asset('/uploads/galery/' . $item->gambar) }}" alt="Kegiatan Sekolah"
                                     class="gallery-image">
                                 <p class="gallery-caption"> {{ $item->judul }} </p>
                             </div>

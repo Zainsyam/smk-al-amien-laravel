@@ -3,7 +3,7 @@
 @section('content')
     <main class="content" id="mainContent">
         <div class="content-header">
-            <h1 class="content-title">Tambah Data Guru</h1>
+            <h1 class="content-title">Edit Data Guru</h1>
         </div>
 
         <div class="form-container">
@@ -15,15 +15,16 @@
                         <a href="{{ url('admin/panel/dataguru') }}" style="text-decoration: none; color: white;">Kembali</a>
                     </button>
                     @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li class="text-danger">{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li class="text-danger">{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     @endif
-                    <form action="{{ url('admin/panel/dataguruupdate/' .$guru->id) }}" method="POST" enctype="multipart/form-data">
+                    <form action="{{ url('admin/panel/dataguruupdate/' . $guru->id) }}" method="POST"
+                        enctype="multipart/form-data">
                         @csrf
                         @method('put')
 
@@ -38,12 +39,9 @@
                                     <span>Pilih Foto</span>
 
                                     @if ($guru->photo)
-
-                                    <span id="fileName" class="file-name"> {{ $guru->photo }} </span>
-
+                                        <span id="fileName" class="file-name"> {{ $guru->photo }} </span>
                                     @else
-                                    <span id="fileName" class="file-name">Belum ada file dipilih</span>
-
+                                        <span id="fileName" class="file-name">Belum ada file dipilih</span>
                                     @endif
                                 </label>
                             </div>
@@ -55,7 +53,8 @@
                         <!-- NIG -->
                         <div class="form-group">
                             <label for="nig" class="form-label">NIG</label>
-                            <input type="number" id="nig" name="nig" class="form-control" value="{{ $guru->nig }}" required>
+                            <input type="number" id="nig" name="nig" class="form-control"
+                                value="{{ $guru->nig }}" readonly>
                             @error('nig')
                                 <div class="text-danger"><small>{{ $message }}</small></div>
                             @enderror
@@ -64,7 +63,8 @@
                         <!-- Nama -->
                         <div class="form-group">
                             <label for="name" class="form-label">Nama</label>
-                            <input type="text" id="name" name="name" class="form-control" value="{{ $guru->name }}" required>
+                            <input type="text" id="name" name="name" class="form-control"
+                                value="{{ $guru->name }}" readonly>
                             @error('name')
                                 <div class="text-danger"><small>{{ $message }}</small></div>
                             @enderror
@@ -73,8 +73,10 @@
                         <!-- Tempat, Tanggal Lahir -->
                         <div class="form-group">
                             <label class="form-label">Tempat & Tanggal Lahir</label>
-                            <input type="text" name="birth_place" class="form-control mb-2" placeholder="Tempat lahir" value="{{ $guru->birth_place }}" required>
-                            <input type="date" name="birth_date" class="form-control" value="{{ $guru->birth_date }}" required>
+                            <input type="text" name="birth_place" class="form-control mb-2" placeholder="Tempat lahir"
+                                value="{{ $guru->birth_place }}" required>
+                            <input type="date" name="birth_date" class="form-control" value="{{ $guru->birth_date }}"
+                                required>
                             @error('birth_place')
                                 <div class="text-danger"><small>{{ $message }}</small></div>
                             @enderror
@@ -95,7 +97,8 @@
                         <!-- Agama -->
                         <div class="form-group">
                             <label for="religion" class="form-label">Agama</label>
-                            <input type="text" id="religion" name="religion" class="form-control" value="{{ $guru->religion }}" required>
+                            <input type="text" id="religion" name="religion" class="form-control"
+                                value="{{ $guru->religion }}" required>
                             @error('religion')
                                 <div class="text-danger"><small>{{ $message }}</small></div>
                             @enderror
@@ -105,9 +108,11 @@
                         <div class="form-group">
                             <label for="gender" class="form-label">Jenis Kelamin</label>
                             <select id="gender" name="gender" class="form-control" required>
-                                <option value="">Pilih Jenis Kelamin</option>
-                                <option value="Laki-laki" {{ $guru->gender == 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
-                                <option value="Perempuan" {{ $guru->gender == 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
+                                <option value="" disabled selected>Pilih Jenis Kelamin</option>
+                                <option value="Laki-laki" {{ $guru->gender == 'Laki-laki' ? 'selected' : '' }}>Laki-laki
+                                </option>
+                                <option value="Perempuan" {{ $guru->gender == 'Perempuan' ? 'selected' : '' }}>Perempuan
+                                </option>
                             </select>
                             @error('gender')
                                 <div class="text-danger"><small>{{ $message }}</small></div>
@@ -117,9 +122,19 @@
                         <!-- Nomor HP -->
                         <div class="form-group">
                             <label for="phone" class="form-label">Nomor HP</label>
-                            <input type="text" id="phone" name="phone" class="form-control" value="{{ $guru->phone }}" required>
+                            <input type="text" id="phone" name="phone" class="form-control"
+                                value="{{ $guru->phone }}" required>
                             @error('phone')
                                 <div class="text-danger"><small>{{ $message }}</small></div>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mapel" class="form-label">Mata Pelajaran</label>
+                            <input type="text" id="mapel" name="matapelajaran" class="form-control"
+                                value="{{ $guru->matapelajaran }}" placeholder="Masukkan mata pelajaran" required>
+                            @error('mapel')
+                                <span><strong>{{ $message }}</strong></span>
                             @enderror
                         </div>
 

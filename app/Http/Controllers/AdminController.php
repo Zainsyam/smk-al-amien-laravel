@@ -2,28 +2,80 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Absensi;
+use App\Models\Berita;
+use App\Models\Fasilitas;
+use App\Models\Guru;
 use App\Models\Jadwalpelajaran;
+use App\Models\Jurusan;
+use App\Models\Kelas;
 use App\Models\Matapelajaran;
+use App\Models\Nilai;
+use App\Models\NilaiAfektif;
+use App\Models\NilaiPsikomotorik;
+use App\Models\Ppdb;
+use App\Models\ProfilSekolah;
+use App\Models\Siswa;
+use App\Models\Staff;
+use App\Models\StaffSekolah;
 use App\Models\Tahunajaran;
+use App\Models\Tentang;
 use App\Models\User;
+use App\Models\WaliKelas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use PhpParser\Node\Stmt\Return_;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
     public function dashboard()
     {
-        return view('admin.dashboard');
+        $user = Auth::user();
+
+        if ($user->guru) {
+            return redirect('guru/jadwalmengajar');
+        }
+
+        $tahunAjaran = null;
+        $role = $user->role;
+        $isAdmin = $role === 'Admin';
+        if ($user->siswa || $user->walikelas || $isAdmin) {
+            $tahunAjaran = Tahunajaran::where('status', true)->first();
+        }
+
+        if ($isAdmin) {
+            $siswa = Siswa::count();
+
+            $siswaTbsm = Siswa::whereHas('kelas', function ($q) {
+                $q->where('kategori', 'TBSM');
+            })->count();
+
+            $siswaAphp = Siswa::whereHas('kelas', function ($q) {
+                $q->where('kategori', 'APHP');
+            })->count();
+
+            $guru = Guru::count();
+            $ppdb = Ppdb::count();
+
+            return view('admin.dashboard', compact('role', 'tahunAjaran', 'siswa', 'siswaTbsm', 'siswaAphp', 'guru', 'ppdb'));
+        }
+
+        return view('admin.dashboard', compact('role', 'tahunAjaran'));
     }
 
-    public function admin()
+    public function admin(Request $request)
     {
-        $data['admin'] = DB::table('users')
-            ->where('role', 'Admin')
-            ->where('id', '!=', Auth::user()->id)
-            ->get();
+        $query = Staff::with('user')->where('user_id', '!=', Auth::id());
+
+        $status = $request->query('status');
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        $data['admin'] = $query->get();
+
         return view('admin.admin', $data);
     }
 
@@ -67,47 +119,40 @@ class AdminController extends Controller
         return view('admin.adminedit', compact('admin'));
     }
 
-    public function adminupdate(Request $request, $id)
+    public function adminupdate(Request $request, USer $user)
     {
-        $request->validate([
-            'name' => 'required',
-            'email' => 'required|email|unique:users,email,' . $id,
-            'username' => 'required|unique:users,username,' . $id,
-            'nig' => 'required|unique:users,nig,' . $id,
-            'status' => 'required',
+        $data = $request->validate([
+            'username' => 'required|string',
+            'password' => 'nullable|string',
         ]);
 
-        $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'username' => $request->username,
-            'nig' => $request->nig,
-            'status' => $request->status,
-        ];
-
-        // Hanya update password jika diisi
-        if ($request->filled('password')) {
-            $data['password'] = bcrypt($request->password);
+        if (isset($data['password'])) {
+            $data['password'] = bcrypt($password = $data['password']);
+            $data['password_plain'] = $password;
         }
 
-        DB::table('users')->where('id', $id)->update($data);
+        $user->update($data);
 
         return redirect('admin/panel/admin')->with('success', 'Data berhasil diupdate');
     }
 
-    public function adminhapus($id)
+    public function adminhapus(Staff $staff)
     {
-        DB::table('users')->where('id', $id)->delete();
+        $user = User::find($staff->user_id);
+        if (!$user) {
+            return redirect('admin/panel/admin')->with('failed', 'Data Staff tidak ditemukan');
+        }
+
+        $user->delete();
+
         return redirect('admin/panel/admin')->with('success', 'Data berhasil dihapus');
     }
 
     // guru
     public function guru()
     {
-        $data['guru'] = DB::table('users')
-            ->where('role', 'Guru')
-            ->where('id', '!=', Auth::user()->id)
-            ->get();
+        $data['guru'] = Guru::with('user')->get();
+        $data['titleExport'] = 'Data Guru';
         return view('admin.guru', $data);
     }
 
@@ -118,24 +163,23 @@ class AdminController extends Controller
 
     public function guruimpan(Request $request)
     {
-
         $request->validate([
-            'name'     => 'required',
-            'email'    => 'required|unique:users,email',
+            'name' => 'required',
+            'email' => 'required|unique:users,email',
             'username' => 'required|unique:users,username',
             'password' => 'required',
-            'nig'      => 'required|unique:users,nig',
-            'mapel'    => 'required',
+            'nig' => 'required|unique:users,nig',
+            'mapel' => 'required',
         ]);
 
         DB::table('users')->insert([
-            'name'     => $request->name,
-            'email'    => $request->email,
+            'name' => $request->name,
+            'email' => $request->email,
             'username' => $request->username,
             'password' => bcrypt($request->password),
-            'nig'      => $request->nig,
-            'matapelajaran'    => $request->mapel,
-            'role'     => 'Guru'
+            'nig' => $request->nig,
+            'matapelajaran' => $request->mapel,
+            'role' => 'Guru',
         ]);
 
         return redirect('admin/panel/guru')->with('success', 'Data Guru Berhasil Ditambahkan');
@@ -143,55 +187,52 @@ class AdminController extends Controller
 
     public function guruedit($id)
     {
-        $guru = DB::table('users')->where('id', $id)->where('role', 'Guru')->first();
-
-        if (!$guru) {
-            return redirect('admin/panel/guru')->with('error', 'Data guru tidak ditemukan');
-        }
-
+        $guru = Guru::find($id);
         return view('admin.guruedit', compact('guru'));
     }
 
-    public function guruupdate(Request $request, $id)
+    public function guruupdate(Request $request, User $user)
     {
-        $request->validate([
-            'name'     => 'required',
-            'email'    => 'required|email|unique:users,email,' . $id,
-            'username' => 'required|unique:users,username,' . $id,
-            'nig'      => 'required|unique:users,nig,' . $id,
-            'mapel'    => 'required',
+        $data = $request->validate([
+            'username' => 'required',
+            'password' => 'nullable|string',
         ]);
 
-        $data = [
-            'name'           => $request->name,
-            'email'          => $request->email,
-            'username'       => $request->username,
-            'nig'            => $request->nig,
-            'matapelajaran'  => $request->mapel,
-        ];
-
-        if ($request->filled('password')) {
-            $data['password'] = bcrypt($request->password);
+        if (isset($data['password'])) {
+            $data['password'] = bcrypt($password = $data['password']);
+            $data['password_plain'] = $password;
         }
 
-        DB::table('users')->where('id', $id)->update($data);
+        $user->update($data);
 
         return redirect('admin/panel/guru')->with('success', 'Data Guru berhasil diperbarui');
     }
 
-    public function guruhapus($id)
+    public function guruhapus(Guru $guru)
     {
-        DB::table('users')->where('id', $id)->delete();
+        $user = User::find($guru->user_id);
+        if (!$user) {
+            return redirect('admin/panel/guru')->with('failed', 'Data Guru tidak ditemukan');
+        }
+
+        $user->delete();
+
         return redirect('admin/panel/guru')->with('success', 'Data Guru berhasil dihapus');
     }
 
     // walikelas
-    public function walikelas()
+    public function walikelas(Request $request)
     {
-        $data['walikelas'] = DB::table('users')
-            ->where('role', 'Wali Kelas')
-            ->where('id', '!=', Auth::user()->id)
-            ->get();
+        $query = WaliKelas::with('user', 'kelas');
+
+        $kelas = $request->query('kelas');
+        if ($kelas) {
+            $query->where('kelas_id', $kelas);
+        }
+
+        $data['walikelas'] = $query->get();
+        $data['dataKelas'] = Kelas::get();
+        $data['titleExport'] = 'Data Wali Kelas';
         return view('admin.walikelas', $data);
     }
 
@@ -202,70 +243,76 @@ class AdminController extends Controller
 
     public function walikelassimpan(Request $request)
     {
-        $request->validate([
-            'name'     => 'required',
-            'email'    => 'required|email|unique:users,email',
+        $data = $request->validate([
+            'nig' => 'required|exists:guru,nig',
+            'name' => 'required',
             'username' => 'required|unique:users,username',
             'password' => 'required',
-            'nig'      => 'required|unique:users,nig',
         ]);
 
-        DB::table('users')->insert([
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'username' => $request->username,
-            'password' => bcrypt($request->password),
-            'nig'      => $request->nig,
-            'role'     => 'Wali Kelas'
-        ]);
+        $data['role'] = 'Wali Kelas';
+        $data['password_plain'] = $data['password'];
+
+        DB::transaction(function () use ($data) {
+            $user = User::create($data);
+
+            WaliKelas::create([
+                'user_id' => $user->id,
+                'nig' => $data['nig'],
+                'name' => $data['name'],
+            ]);
+        });
 
         return redirect('admin/panel/walikelas')->with('success', 'Data Wali Kelas Berhasil Ditambahkan');
     }
 
     public function walikelasedit($id)
     {
-        $walikelas = DB::table('users')->where('id', $id)->first();
+        $walikelas = WaliKelas::find($id);
         return view('admin.walikelasedit', compact('walikelas'));
     }
 
-    public function walikelasupdate(Request $request, $id)
+    public function walikelasupdate(Request $request, User $user)
     {
-        $request->validate([
-            'name'     => 'required',
-            'email'    => 'required|email|unique:users,email,' . $id,
-            'username' => 'required|unique:users,username,' . $id,
-            'nig'      => 'required|unique:users,nig,' . $id,
+        $data = $request->validate([
+            'username' => 'required|string',
+            'password' => 'nullable|string',
         ]);
 
-        $data = [
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'username' => $request->username,
-            'nig'      => $request->nig,
-        ];
-
-        if ($request->filled('password')) {
-            $data['password'] = bcrypt($request->password);
+        if (isset($data['password'])) {
+            $data['password'] = bcrypt($password = $data['password']);
+            $data['password_plain'] = $password;
         }
 
-        DB::table('users')->where('id', $id)->update($data);
+        $user->update($data);
 
         return redirect('admin/panel/walikelas')->with('success', 'Data Wali Kelas berhasil diperbarui');
     }
 
-    public function walikelashapus($id)
+    public function walikelashapus(WaliKelas $walikelas)
     {
-        DB::table('users')->where('id', $id)->delete();
+        $user = User::find($walikelas->user_id);
+        if (!$user) {
+            return redirect('admin/panel/walikelas')->with('failed', 'Data Wali Kelas tidak ditemukan');
+        }
+
+        $user->delete();
         return redirect('admin/panel/walikelas')->with('success', 'Data Wali Kelas berhasil dihapus');
     }
 
     // siswa
-    public function siswa()
+    public function siswa(Request $request)
     {
-        $data['siswa'] = DB::table('users')
-            ->where('role', 'Siswa')
-            ->where('id', '!=', Auth::user()->id)
-            ->get();
+        $query = Siswa::with('user');
+
+        $kelas = $request->query('kelas');
+        if ($kelas) {
+            $query->where('kelas_id', $kelas);
+        }
+
+        $data['siswa'] = $query->get();
+        $data['dataKelas'] = Kelas::get();
+        $data['titleExport'] = 'Data Siswa';
         return view('admin.siswa', $data);
     }
 
@@ -278,22 +325,25 @@ class AdminController extends Controller
     // Simpan
     public function siswasimpan(Request $request)
     {
-        $request->validate([
-            'name'     => 'required',
-            'email'    => 'required|email|unique:users,email',
+        $data = $request->validate([
+            'nis' => 'required|unique:siswa,nis',
+            'name' => 'required',
             'username' => 'required|unique:users,username',
             'password' => 'required',
-            'nis'      => 'required|unique:users,nis',
         ]);
 
-        DB::table('users')->insert([
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'username' => $request->username,
-            'password' => bcrypt($request->password),
-            'nis'      => $request->nis,
-            'role'     => 'Siswa'
-        ]);
+        $data['role'] = 'Siswa';
+        $data['password_plain'] = $data['password'];
+
+        DB::transaction(function () use ($data) {
+            $user = User::create($data);
+
+            Siswa::create([
+                'user_id' => $user->id,
+                'nis' => $data['nis'],
+                'name' => $data['name'],
+            ]);
+        });
 
         return redirect('admin/panel/siswa')->with('success', 'Data Siswa Berhasil Ditambahkan');
     }
@@ -301,40 +351,38 @@ class AdminController extends Controller
     // Edit
     public function siswaedit($id)
     {
-        $siswa = DB::table('users')->where('id', $id)->first();
+        $siswa = Siswa::find($id);
         return view('admin.siswaedit', compact('siswa'));
     }
 
     // Update
-    public function siswaupdate(Request $request, $id)
+    public function siswaupdate(Request $request, User $user)
     {
-        $request->validate([
-            'name'     => 'required',
-            'email'    => 'required|email|unique:users,email,' . $id,
-            'username' => 'required|unique:users,username,' . $id,
-            'nis'      => 'required|unique:users,nis,' . $id,
+        $data = $request->validate([
+            'username' => 'required',
+            'password' => 'nullable|string',
         ]);
 
-        $data = [
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'username' => $request->username,
-            'nis'      => $request->nis,
-        ];
-
-        if ($request->filled('password')) {
-            $data['password'] = bcrypt($request->password);
+        if (isset($data['password'])) {
+            $data['password'] = bcrypt($password = $data['password']);
+            $data['password_plain'] = $password;
         }
 
-        DB::table('users')->where('id', $id)->update($data);
+        $user->update($data);
 
         return redirect('admin/panel/siswa')->with('success', 'Data Siswa berhasil diperbarui');
     }
 
     // Hapus
-    public function siswahapus($id)
+    public function siswahapus(Siswa $siswa)
     {
-        DB::table('users')->where('id', $id)->delete();
+        $user = User::find($siswa->user_id);
+        if (!$user) {
+            return redirect('admin/panel/siswa')->with('failed', 'Data Siswa tidak ditemukan');
+        }
+
+        $user->delete();
+
         return redirect('admin/panel/siswa')->with('success', 'Data Siswa berhasil dihapus');
     }
 
@@ -342,7 +390,8 @@ class AdminController extends Controller
     public function datastaff()
     {
         $data = DB::table('staff')->get();
-        return view('admin.datastaff', compact('data'));
+        $titleExport = 'Data Master Staff';
+        return view('admin.datastaff', compact('data', 'titleExport'));
     }
 
     public function datastafftambah()
@@ -352,101 +401,101 @@ class AdminController extends Controller
 
     public function datastaffsimpan(Request $request)
     {
-        $request->validate([
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'nig' => 'required|numeric|unique:staff,nig',
-            'name' => 'required|string|max:100',
+        $data = $request->validate([
+            'nig' => 'required|unique:staff,nig',
+            'name' => 'required',
+            'status' => 'required',
+            'username' => 'required|string',
             'birth_place' => 'required|string|max:100',
             'birth_date' => 'required|date',
             'address' => 'required|string',
             'religion' => 'required|string|max:50',
             'gender' => 'required|in:Laki-laki,Perempuan',
             'phone' => 'required|string|max:20',
-            'status' => 'required|in:Staff TU,Bendahara,Sekretaris',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        $photoName = null;
-        if ($request->hasFile('foto')) {
-            $photoName = time() . '.' . $request->foto->extension();
-            $request->foto->move(public_path('uploads/foto'), $photoName);
-        }
+        $data['role'] = 'Admin';
+        $data['password'] = $data['status'];
+        $data['password_plain'] = $data['status'];
 
-        DB::table('staff')->insert([
-            'photo' => $photoName,
-            'nig' => $request->nig,
-            'name' => $request->name,
-            'birth_place' => $request->birth_place,
-            'birth_date' => $request->birth_date,
-            'address' => $request->address,
-            'religion' => $request->religion,
-            'gender' => $request->gender,
-            'phone' => $request->phone,
-            'status' => $request->status,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        DB::transaction(function () use ($data, $request) {
+            $user = User::create($data);
 
-        return redirect('admin/panel/datastaff')->with('success', 'Data staff berhasil disimpan.');
+            $photoName = null;
+            if ($request->hasFile('photo')) {
+                $foto = $request->file('photo');
+                $photoName = time() . '.' . $foto->extension();
+                $foto->move(public_path('uploads/foto'), $photoName);
+            }
+
+            Staff::create([
+                'user_id' => $user->id,
+                'nig' => $data['nig'],
+                'name' => $data['name'],
+                'birth_place' => $data['birth_place'],
+                'birth_date' => $data['birth_date'],
+                'address' => $data['address'],
+                'religion' => $data['religion'],
+                'gender' => $data['gender'],
+                'phone' => $data['phone'],
+                'status' => $data['status'],
+                'photo' => $photoName,
+            ]);
+        });
+
+        return redirect('admin/panel/datastaff')->with('success', 'Data Berhasil Ditambahkan');
     }
 
     public function datastaffedit($id)
     {
-        $staff = DB::table('staff')->where('id', $id)->first();
+        $staff = Staff::find($id);
         return view('admin.datastaffedit', compact('staff'));
     }
 
-    public function datastaffupdate(Request $request, $id)
+    public function datastaffupdate(Request $request, Staff $staff)
     {
-        $request->validate([
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'nig' => 'required|numeric|unique:staff,nig,' . $id,
-            'name' => 'required|string|max:100',
+        $data = $request->validate([
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'name' => 'required',
             'birth_place' => 'required|string|max:100',
             'birth_date' => 'required|date',
             'address' => 'required|string',
             'religion' => 'required|string|max:50',
             'gender' => 'required|in:Laki-laki,Perempuan',
             'phone' => 'required|string|max:20',
-            'status' => 'required|in:Staff TU,Bendahara,Sekretaris',
         ]);
 
-        $staff = DB::table('staff')->where('id', $id)->first();
         $photoName = $staff->photo;
-
-        if ($request->hasFile('foto')) {
+        if ($request->hasFile('photo')) {
+            $foto = $data['photo'];
             if ($photoName && file_exists(public_path('uploads/foto/' . $photoName))) {
                 unlink(public_path('uploads/foto/' . $photoName));
             }
-            $photoName = time() . '.' . $request->foto->extension();
-            $request->foto->move(public_path('uploads/foto'), $photoName);
+
+            $photoName = time() . '.' . $foto->extension();
+            $foto->move(public_path('uploads/foto'), $photoName);
+
+            $data['photo'] = $photoName;
         }
 
-        DB::table('staff')->where('id', $id)->update([
-            'photo' => $photoName,
-            'nig' => $request->nig,
-            'name' => $request->name,
-            'birth_place' => $request->birth_place,
-            'birth_date' => $request->birth_date,
-            'address' => $request->address,
-            'religion' => $request->religion,
-            'gender' => $request->gender,
-            'phone' => $request->phone,
-            'status' => $request->status,
-            'updated_at' => now(),
-        ]);
+        $staff->update($data);
 
         return redirect('admin/panel/datastaff')->with('success', 'Data staff berhasil diperbarui.');
     }
 
-    public function datastaffhapus($id)
+    public function datastaffhapus(Staff $staff)
     {
-        $staff = DB::table('staff')->where('id', $id)->first();
-
         if ($staff->photo && file_exists(public_path('uploads/foto/' . $staff->photo))) {
             unlink(public_path('uploads/foto/' . $staff->photo));
         }
 
-        DB::table('staff')->where('id', $id)->delete();
+        $user = User::find($staff->user_id);
+        if ($user) {
+            $user->delete();
+        }
+
+        $staff->delete();
 
         return redirect('admin/panel/datastaff')->with('success', 'Data staff berhasil dihapus.');
     }
@@ -455,49 +504,79 @@ class AdminController extends Controller
     public function dataguru()
     {
         $data = DB::table('guru')->get();
-        return view('admin.dataguru', ['key' => $data]);
+        $titleExport = 'Data Master Guru';
+        return view('admin.dataguru', ['key' => $data, 'titleExport' => $titleExport]);
     }
 
     public function datagurutambah()
     {
         return view('admin.datagurutambah');
     }
+
     public function gurusimpan(Request $request)
     {
-        $request->validate([
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'nig' => 'required|numeric|unique:guru,nig',
-            'name' => 'required|string|max:100',
-            'birth_place' => 'required|string|max:100',
-            'birth_date' => 'required|date',
-            'address' => 'required|string',
-            'religion' => 'required|string|max:50',
-            'gender' => 'required|in:Laki-laki,Perempuan',
-            'phone' => 'required|string|max:20',
+        $data = $request->validate([
+            'nig' => 'required|unique:guru,nig',
+            'name' => 'required',
+            'mapel' => 'required',
+            'username' => 'required|unique:users,username',
+            'password' => 'required',
         ]);
 
-        $photoName = null;
+        $data['role'] = 'Guru';
+        $data['password_plain'] = $data['password'];
+
+        DB::transaction(function () use ($data) {
+            $user = User::create($data);
+
+            Guru::create([
+                'user_id' => $user->id,
+                'nig' => $data['nig'],
+                'name' => $data['name'],
+                'matapelajaran' => $data['mapel'],
+            ]);
+        });
+
+        return redirect('admin/panel/guru')->with('success', 'Data guru berhasil disimpan.');
+    }
+
+    public function datagurusimpan(Request $request)
+    {
+        $data = $request->validate([
+            'birth_place' => 'required|string',
+            'birth_date' => 'required|date',
+            'address' => 'required|string',
+            'religion' => 'required|string',
+            'gender' => 'required|in:Laki-laki,Perempuan',
+            'phone' => 'required|string',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'name' => 'required|string',
+            'nig' => 'required|string',
+            'username' => 'required|string',
+            'matapelajaran' => 'required|string',
+        ]);
+
         if ($request->hasFile('photo')) {
             $photoName = time() . '.' . $request->photo->extension();
             $request->photo->move(public_path('uploads/photo'), $photoName);
+            $data['photo'] = $photoName;
         }
 
-        DB::table('guru')->insert([
-            'photo' => $photoName,
-            'nig' => $request->nig,
-            'name' => $request->name,
-            'birth_place' => $request->birth_place,
-            'birth_date' => $request->birth_date,
-            'address' => $request->address,
-            'religion' => $request->religion,
-            'gender' => $request->gender,
-            'phone' => $request->phone,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        DB::transaction(function () use ($data) {
+            $user = User::create([
+                'name' => $data['name'],
+                'username' => $data['username'],
+                'password' => $data['phone'],
+                'password_plain' => $data['phone'],
+                'role' => 'Guru',
+            ]);
 
-        return redirect('admin/panel/dataguru')->with('success', 'Data guru berhasil disimpan.');
+            $user->guru()->create($data);
+        });
+
+        return redirect('admin/panel/dataguru')->with('success', 'Data guru berhasil diperbarui');
     }
+
     public function dataguruedit($id)
     {
         $guru = DB::table('guru')->where('id', $id)->first();
@@ -509,26 +588,19 @@ class AdminController extends Controller
         return view('admin.dataguruedit', compact('guru'));
     }
 
-    public function dataguruupdate(Request $request, $id)
+    public function dataguruupdate(Request $request, Guru $guru)
     {
-        $guru = DB::table('guru')->where('id', $id)->first();
-        if (!$guru) {
-            abort(404);
-        }
-
-        $request->validate([
-            'nig' => 'required|numeric|unique:guru,nig,' . $id,
-            'name' => 'required|string',
+        $data = $request->validate([
             'birth_place' => 'required|string',
             'birth_date' => 'required|date',
             'address' => 'required|string',
             'religion' => 'required|string',
             'gender' => 'required|in:Laki-laki,Perempuan',
             'phone' => 'required|string',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'matapelajaran' => 'required|string',
         ]);
 
-        $photoName = $guru->photo;
         if ($request->hasFile('photo')) {
             if ($guru->photo && file_exists(public_path('uploads/photo/' . $guru->photo))) {
                 unlink(public_path('uploads/photo/' . $guru->photo));
@@ -536,35 +608,26 @@ class AdminController extends Controller
 
             $photoName = time() . '.' . $request->photo->extension();
             $request->photo->move(public_path('uploads/photo'), $photoName);
+            $data['photo'] = $photoName;
         }
-        DB::table('guru')->where('id', $id)->update([
-            'nig' => $request->nig,
-            'name' => $request->name,
-            'birth_place' => $request->birth_place,
-            'birth_date' => $request->birth_date,
-            'address' => $request->address,
-            'religion' => $request->religion,
-            'gender' => $request->gender,
-            'phone' => $request->phone,
-            'photo' => $photoName,
-            'updated_at' => now()
-        ]);
+
+        $guru->update($data);
 
         return redirect('admin/panel/dataguru')->with('success', 'Data guru berhasil diperbarui');
     }
-    public function dataguruhapus($id)
+
+    public function dataguruhapus(Guru $guru)
     {
-        $guru = DB::table('guru')->where('id', $id)->first();
-
-        if (!$guru) {
-            abort(404);
-        }
-
         if ($guru->photo && file_exists(public_path('uploads/photo/' . $guru->photo))) {
             unlink(public_path('uploads/photo/' . $guru->photo));
         }
 
-        DB::table('guru')->where('id', $id)->delete();
+        $user = User::find($guru->user_id);
+        if ($user) {
+            $user->delete();
+        }
+
+        $guru->delete();
 
         return redirect('admin/panel/dataguru')->with('success', 'Data guru berhasil dihapus');
     }
@@ -572,96 +635,123 @@ class AdminController extends Controller
     // datawalikelas
     public function datawalikelas()
     {
-        $data = DB::table('wali_kelas')->get();
-
+        $data = WaliKelas::with('guru', 'kelas')->get();
         return view('admin.datawalikelas', ['data' => $data]);
     }
 
     public function datawalikelastambah()
     {
         $guru = DB::table('guru')->get();
-        return view('admin.datawalikelastambah', ['guru' => $guru]);
+        $kelas = Kelas::get();
+        return view('admin.datawalikelastambah', compact('guru', 'kelas'));
     }
-
-
 
     public function datawalikelassimpan(Request $request)
     {
         $request->validate([
-            "name" => 'required',
-            "kelas" => 'required',
-            "phone" => 'required',
+            'name' => 'required',
+            'kelas' => 'required',
+            'username' => 'required|string',
         ]);
 
         $guru = DB::table('guru')->where('id', $request->name)->first();
+        if (!$guru) {
+            throw ValidationException::withMessages([
+                'name' => 'guru tidak ditemukan'
+            ]);
+        }
 
-        $name = $guru->name;
-        $nig = $guru->nig;
+        $kelas = Kelas::find($request->kelas);
+        if (!$kelas) {
+            throw ValidationException::withMessages([
+                'name' => 'kelas tidak ditemukan'
+            ]);
+        }
 
-        DB::table('wali_kelas')->insert([
-            'name' => $name,
-            'nig' => $nig,
-            'phone' => $request->phone,
-            'kelas' => $request->kelas
+        DB::transaction(function () use ($guru, $kelas, $request) {
+            $user = User::create([
+                'name' => $guru->name,
+                'username' => $request->input('username'),
+                'password' => $guru->phone,
+                'password_plain' => $guru->phone,
+                'role' => 'Wali Kelas'
+            ]);
 
-        ]);
+            $user->walikelas()->create([
+                'nig' => $guru->nig,
+                'name' => $guru->name,
+                'kelas_id' => $kelas->id,
+            ]);
+        });
+
         return redirect('admin/panel/datawalikelas')->with('success', 'Data Wali Kelas Berhasil Disimpan');
     }
     public function datawalikelasedit($id)
     {
-        $data = DB::table('wali_kelas')->where('id', $id)->first();
-        $guru = DB::table('guru')->get();
-        return view('admin.datawalikelasedit', ['data' => $data, 'guru' => $guru]);
+        $data = WaliKelas::find($id);
+        $guru = Guru::get();
+        $kelas = Kelas::get();
+        return view('admin.datawalikelasedit', ['data' => $data, 'guru' => $guru, 'kelas' => $kelas]);
     }
-    public function datawalikelasupdate(Request $request, $id)
+    public function datawalikelasupdate(Request $request, WaliKelas $walikelas)
     {
-        $request->validate([
-            "name" => 'required',
-            "kelas" => 'required',
-            "phone" => 'required',
+        $data = $request->validate([
+            'name' => 'required|exists:guru,id',
+            'kelas' => 'required|exists:kelas,id',
         ]);
 
-        $guru = DB::table('guru')->where('id', $request->name)->first();
+        $guru = Guru::find($data['name']);
 
-        $name = $guru->name;
-        $nig = $guru->nig;
-
-        DB::table('wali_kelas')->where('id', $id)->update([
-            'name' => $name,
-            'nig' => $nig,
-            'phone' => $request->phone,
-            'kelas' => $request->kelas
-
+        $walikelas->update([
+            'name' => $guru->name,
+            'nig' => $guru->nig,
+            'kelas_id' => $data['kelas'],
         ]);
+
         return redirect('admin/panel/datawalikelas')->with('success', 'Data Wali Kelas Berhasil Disimpan');
     }
-    public function datawalikelashapus($id)
+    public function datawalikelashapus(WaliKelas $walikelas)
     {
-        DB::table('wali_kelas')->where('id', $id)->delete();
+        $walikelas->delete();
+
         return redirect('admin/panel/datawalikelas')->with('success', 'Data Wali Kelas Berhasil Dihapus');
     }
 
     // datasiswa
     public function datasiswa()
     {
-        $datasiswa = DB::table('siswa')->get();
-        return view('admin.datasiswa', compact('datasiswa'));
+        $datasiswa = Siswa::with('kelas')->get();
+        $titleExport = 'Data Master Siswa';
+        return view('admin.datasiswa', compact('datasiswa', 'titleExport'));
     }
 
     // View form tambah siswa
     public function datasiswatambah()
     {
-        return view('admin.datasiswatambah');
+        $kelas = Kelas::get();
+        return view('admin.datasiswatambah', compact('kelas'));
     }
 
     // Simpan data siswa
     public function datasiswasimpan(Request $request)
     {
+        $data = $request->validate([
+            'kelas' => ['required', 'exists:kelas,id']
+        ]);
+
         $photoName = null;
         if ($request->hasFile('photo')) {
             $photoName = 'siswa' . time() . '.' . $request->photo->extension();
             $request->photo->move(public_path('uploads/photo'), $photoName);
         }
+
+        $user = User::create([
+            'name' => $request->name,
+            'username' => strtolower(str_replace(' ', '', $request->name)),
+            'password' => $request->nis,
+            'password_plain' => $request->nis,
+            'role' => 'Siswa'
+        ]);
 
         DB::table('siswa')->insert([
             'photo' => $photoName,
@@ -679,10 +769,11 @@ class AdminController extends Controller
             'ibu' => $request->ibu,
             'pekerjaan_ibu' => $request->pekerjaan_ibu,
             'phone' => $request->phone,
-            'kelas' => $request->kelas,
-            'keterangan' => $request->keterangan,
+            'kelas_id' => $data['kelas'],
+            'status' => $request->status == '1' ? 1 : 0,
             'created_at' => now(),
             'updated_at' => now(),
+            'user_id' => $user->id,
         ]);
 
         return redirect('admin/panel/datasiswa')->with('success', 'Data siswa berhasil disimpan.');
@@ -691,8 +782,9 @@ class AdminController extends Controller
     // Form edit siswa
     public function datasiswaedit($id)
     {
-        $data = DB::table('siswa')->where('id', $id)->first();
-        return view('admin.datasiswaedit', compact('data'));
+        $data = Siswa::find($id);
+        $kelas = Kelas::get();
+        return view('admin.datasiswaedit', compact('data', 'kelas'));
     }
 
     // Update siswa
@@ -713,26 +805,36 @@ class AdminController extends Controller
             $request->photo->move(public_path('uploads/photo'), $photoName);
         }
 
-        DB::table('siswa')->where('id', $id)->update([
-            'photo' => $photoName,
-            'nis' => $request->nis,
-            'nisn' => $request->nisn,
-            'nik' => $request->nik,
-            'name' => $request->name,
-            'birth_place' => $request->birthPlace,
-            'birth_date' => $request->birthDate,
-            'address' => $request->address,
-            'religion' => $request->agama,
-            'gender' => $request->gender,
-            'ayah' => $request->ayah,
-            'pekerjaan_ayah' => $request->pekerjaan_ayah,
-            'ibu' => $request->ibu,
-            'pekerjaan_ibu' => $request->pekerjaan_ibu,
-            'phone' => $request->phone,
-            'kelas' => $request->kelas,
-            'keterangan' => $request->keterangan,
-            'updated_at' => now(),
-        ]);
+        if (isset($request->nis)) {
+            $user = User::find($siswa->user_id);
+            $user->update([
+                'password' => bcrypt($request->nis),
+                'password_plain' => $request->nis,
+            ]);
+        }
+
+        DB::table('siswa')
+            ->where('id', $id)
+            ->update([
+                'photo' => $photoName,
+                'nis' => $request->nis,
+                'nisn' => $request->nisn,
+                'nik' => $request->nik,
+                'name' => $request->name,
+                'birth_place' => $request->birthPlace,
+                'birth_date' => $request->birthDate,
+                'address' => $request->address,
+                'religion' => $request->agama,
+                'gender' => $request->gender,
+                'ayah' => $request->ayah,
+                'pekerjaan_ayah' => $request->pekerjaan_ayah,
+                'ibu' => $request->ibu,
+                'pekerjaan_ibu' => $request->pekerjaan_ibu,
+                'phone' => $request->phone,
+                'kelas_id' => $request->kelas,
+                'status' => $request->status == '1' ? 1 : 0,
+                'updated_at' => now(),
+            ]);
 
         return redirect('admin/panel/datasiswa')->with('success', 'Data siswa berhasil diperbarui.');
     }
@@ -744,9 +846,11 @@ class AdminController extends Controller
         if (!$data) {
             abort(404);
         }
+
         if ($data->photo && file_exists(public_path('uploads/photo/' . $data->photo))) {
             unlink(public_path('uploads/photo/' . $data->photo));
         }
+
         DB::table('siswa')->where('id', $id)->delete();
         return redirect('admin/panel/datasiswa')->with('success', 'Data siswa berhasil dihapus.');
     }
@@ -754,55 +858,160 @@ class AdminController extends Controller
     // tahunajaran
     public function tahunajaran()
     {
-        $tbsm = Tahunajaran::Where('kelasjurusan', 'TBSM')->get();
-        $aphp = Tahunajaran::Where('kelasjurusan', 'APHP')->get();
+        $tahunAjaran = Tahunajaran::where('status', true)->first();
+        $kelas = Kelas::get();
+
+        $fromOptions = [];
+        $toOptions = [];
+
+        $grouped = $kelas->groupBy(function ($item) {
+            $parts = explode(' ', $item->namakelas, 2);
+            return $parts[1];
+        });
+
+        foreach ($grouped as $jurusan => $kelasList) {
+            $map = $kelasList->keyBy(function ($item) {
+                return explode(' ', $item->namakelas)[0];
+            });
+
+            $from = collect();
+            $to = collect();
+
+            if ($map->has('X') && $map->has('XI')) {
+                $from->push($map['X']);
+                $to->push($map['XI']);
+            }
+
+            if ($map->has('XI') && $map->has('XII')) {
+                $from->push($map['XI']);
+                $to->push($map['XII']);
+            }
+
+            $fromOptions[$jurusan] = $from;
+            $toOptions[$jurusan] = $to;
+        }
+
         return view('admin.tahunajaran', [
             'title' => 'Halaman Tahun Ajaran',
             'subtitle' => 'Tahun Ajaran',
-            'key' => $tbsm,
-            'row' => $aphp,
+            'data' => $tahunAjaran,
+            'fromOptions' => $fromOptions,
+            'toOptions' => $toOptions,
         ]);
     }
 
-    public function tahunajaranedit($id)
+    public function tahunajaranedit()
     {
-        return view('admin.tahunajaranedit');
+        $data = Tahunajaran::where('status', true)->first();
+        return view('admin.tahunajaranedit', compact('data'));
+    }
+
+    public function tahunajaranupdate(Request $request)
+    {
+        $data = $request->validate([
+            'tahun' => ['required'],
+            'semester' => ['required'],
+        ]);
+
+        Tahunajaran::where('status', true)->update([
+            'status' => false,
+        ]);
+
+        DB::transaction(function () use ($data) {
+            $tahunAjaran = Tahunajaran::where('tahun', $data['tahun'])->where('semester', $data['semester'])->first();
+            if ($tahunAjaran) {
+                $tahunAjaran->status = true;
+                $tahunAjaran->save();
+            } else {
+                $data['status'] = true;
+                Tahunajaran::create($data);
+            }
+
+            Siswa::where('naik_kelas', 1)->update(['naik_kelas' => 0]);
+        });
+
+        return redirect('admin/panel/tahunajaran')->with('success', 'Berhasil update status tahun ajaran');
+    }
+
+    public function tahunajaranupdatesiswa(Request $request)
+    {
+        $data = $request->validate([
+            'from' => ['required', 'numeric'],
+            'to' => ['required', 'numeric'],
+        ]);
+
+        Siswa::where('kelas_id', $data['from'])
+            ->where('naik_kelas', 0)
+            ->update([
+                'kelas_id' => $data['to'],
+                'naik_kelas' => 1,
+            ]);
+
+        return response()->json([
+            'message' => 'Berhasil memperbarui kelas',
+        ]);
+    }
+
+    public function tahunajaranhapus()
+    {
+        $tahun = Tahunajaran::where('status', true)->first();
+        if (!$tahun) {
+            return back();
+        }
+
+        DB::transaction(function () use ($tahun) {
+            Absensi::where('tahunajaran_id', $tahun->idtahunajaran)->delete();
+            Nilai::where('tahunajaran_id', $tahun->idtahunajaran)->delete();
+            NilaiAfektif::where('tahunajaran_id', $tahun->idtahunajaran)->delete();
+            NilaiPsikomotorik::where('tahunajaran_id', $tahun->idtahunajaran)->delete();
+        });
+
+        return redirect('admin/panel/tahunajaran')->with('success', 'Berhasil hapus data absensi dan nilai');
     }
 
     // matapelajaran
     public function matapelajaran()
     {
-        $matapljrn = Matapelajaran::all();
+        $matapljrn = Matapelajaran::with('guru', 'kelas')->get();
         return view('admin.matapelajaran', [
             'key' => $matapljrn,
         ]);
     }
 
+    public function matapelajaranbykelas($kelas)
+    {
+        $mapelList = Matapelajaran::where('kelas_id', $kelas)->get();
+        return view('admin.matapelajarankelas', compact('mapelList'));
+    }
+
     public function matapelajarantambah()
     {
-        $guru = User::Where('role', 'Guru')->get();
+        $guru = Guru::get();
+        $kelas = Kelas::get();
+
         return view('admin.matapelajarantambah', [
             'key' => $guru,
+            'kelas' => $kelas,
         ]);
     }
 
     public function matapelajaransimpan(Request $request)
     {
-        $request->validate([
-            'nig' => 'required|exists:users,nig',
-            'mapel' => 'required|string',
-            'kelas' => 'required|string',
+        $data = $request->validate([
+            'id' => 'required|exists:guru,id',
+            'kelas' => 'required|exists:kelas,id',
         ]);
 
-        // Ambil data guru dari tabel users
-        $guru = User::where('nig', $request->nig)->first();
-
-        Matapelajaran::create([
-            'nig' => $guru->nig,
-            'namaguru' => $guru->name,
-            'mapel'    => $request->mapel,
-            'kelas'    => $request->kelas,
-        ]);
+        Matapelajaran::updateOrCreate(
+            [
+                'guru_id' => $data['id'],
+                'kelas_id' => $data['kelas'],
+            ],
+            [
+                'guru_id' => $data['id'],
+                'kelas_id' => $data['kelas'],
+            ],
+        );
 
         return redirect('admin/panel/matapelajaran')->with('success', 'Berhasil menambahkan Mata Pelajaran');
     }
@@ -810,100 +1019,135 @@ class AdminController extends Controller
     public function matapelajaranedit($id)
     {
         $matapelajaran = Matapelajaran::find($id);
-        $key = User::Where('role', 'Guru')->get();
-        return view('admin.matapelajaranedit', compact('matapelajaran', 'key'));
+        $kelas = Kelas::get();
+        $key = Guru::get();
+        return view('admin.matapelajaranedit', compact('matapelajaran', 'key', 'kelas'));
     }
 
-    public function matapelajaranupdate(Request $request, $id)
+    public function matapelajaranupdate(Request $request, Matapelajaran $matapelajaran)
     {
-        // Ambil data guru dari tabel users
-        $guru = User::where('nig', $request->nig)->first();
-
-        Matapelajaran::where('id', $id)->update([
-            'nig' => $guru->nig,
-            'namaguru' => $guru->name,
-            'mapel'    => $request->mapel,
-            'kelas'    => $request->kelas,
+        $data = $request->validate([
+            'guru_id' => 'required|exists:guru,id',
+            'kelas_id' => 'required|exists:kelas,id',
         ]);
 
-        return redirect('admin/panel/matapelajaran')->with('success', 'Berhasil menambahkan Mata Pelajaran');
+        $matapelajaran->update($data);
+
+        return redirect('admin/panel/matapelajaran')->with('success', 'Berhasil update Mata Pelajaran');
     }
 
-
-    public function matapelajaranhapus($id)
+    public function matapelajaranhapus(Matapelajaran $matapelajaran)
     {
-        $matapelajaran = Matapelajaran::find($id);
         $matapelajaran->delete();
-        return redirect('admin/panel/matapelajaran')->with('success', 'Berhasil menambahkan Mata Pelajaran');
+        return redirect('admin/panel/matapelajaran')->with('success', 'Berhasil menghapus Mata Pelajaran');
     }
-
 
     // jadwalpelajaran
-    public function jadwalpelajaran()
+    public function jadwalpelajaran(Request $request)
     {
-        $jadwal = Jadwalpelajaran::all();
-        $mapel = Matapelajaran::get();
+        $kelas = $request->query('kelas');
+        $hari = $request->query('hari');
+
+        $jadwal = [];
+        if ($kelas && $hari) {
+            $jadwal = Jadwalpelajaran::where('kelas_id', $kelas)->where('hari', ucfirst($hari))->orderBy('jam', 'asc')->get();
+        }
+
+        $kelas = Kelas::get()->keyBy('id');
+
         return view('admin.jadwalpelajaran', [
             'key' => $jadwal,
-            'mapel' => $mapel
+            'kelas' => $kelas,
         ]);
     }
 
     public function jadwalpelajarantambah()
     {
-        $matapelajaran = DB::table('matapelajarans')->get();
-        $kelas = DB::table('kelas')->get();
+        $matapelajaran = Matapelajaran::get();
+        $kelas = Kelas::get();
         return view('admin.jadwalpelajarantambah', [
             'key' => $matapelajaran,
-            'kelas' =>  $kelas
+            'kelas' => $kelas,
         ]);
     }
 
     public function jadwalpelajaransimpan(Request $request)
     {
-        $kelas = DB::table('matapelajarans')->where('id', $request->matapelajaran)->first();
+        $data = $request->validate([
+            'hari' => ['required', 'string'],
+            'jam' => ['required', 'numeric'],
+            'matapelajaran' => ['required', 'numeric'],
+        ]);
 
-        $data =  $request->all();
-        $data['kelasjurusan'] = $kelas->kelas;
-        $data['guru'] = $kelas->namaguru;
+        $mapel = Matapelajaran::find($data['matapelajaran']);
 
-        Jadwalpelajaran::create($data);
+        $dataList = [
+            '1' => '07:00 - 07:40',
+            '2' => '07:40 - 08:20',
+            '3' => '08:20 - 09:00',
+            '4' => '09:00 - 09:40',
+            '5' => '10:00 - 10:40',
+            '6' => '10:40 - 11:20',
+            '7' => '11:20 - 12:00',
+            '8' => '12:00 - 12:40',
+        ];
+
+        if (!isset($dataList[$data['jam']])) {
+            throw ValidationException::withMessages([
+                'jam' => 'jam tidak ditemukan',
+            ]);
+        }
+
+        Jadwalpelajaran::updateOrCreate(
+            [
+                'kelas_id' => $mapel->kelas_id,
+                'guru_id' => $mapel->guru_id,
+                'jam' => $data['jam'],
+                'hari' => ucfirst($data['hari']),
+            ],
+            [
+                'waktu' => $dataList[$data['jam']],
+            ],
+        );
+
         return redirect('admin/panel/jadwalpelajaran')->with('success', 'Jadwal Berhasil di tambahkan!');
     }
 
-
-    public function jadwalpelajaranedit($id)
+    public function jadwalpelajaranhapus(Jadwalpelajaran $jadwalpelajaran)
     {
-        $data = Jadwalpelajaran::find($id);
-        $mapel = Matapelajaran::get();
-        $kelas = DB::table('kelas')->get();
-
-        return view('admin.jadwalpelajaranedit', [
-            'data' => $data,
-            'key' => $mapel,
-            'kelas' => $kelas
-        ]);
+        $jadwalpelajaran->delete();
+        return redirect('admin/panel/jadwalpelajaran')->with('success', 'Jadwal Berhasil di hapus!');
     }
 
-    public function jadwalpelajaranupdate(Request $request, $id)
+    public function jadwalpelajaranhapussemua(Request $request)
     {
-        $kelas = DB::table('matapelajarans')->where('id', $request->matapelajaran)->first();
-        $data = $request->all();
-        $data = $request->except(['_token', '_method']);
-        $data['kelasjurusan'] = $kelas->kelas;
-        $data['guru'] = $kelas->namaguru;
+        $kelas = $request->query('kelas');
+        $hari = $request->query('hari');
 
-        Jadwalpelajaran::where('id', $id)->update($data);
+        $query = Jadwalpelajaran::query();
+        if ($kelas && $hari) {
+            $query->where('kelas_id', $kelas)->where('hari', ucfirst($hari));
+        }
 
-        return redirect('admin/panel/jadwalpelajaran')->with('success', 'Jadwal Berhasil diubah!');
+        $query->delete();
+
+        return redirect('admin/panel/jadwalpelajaran')->with('success', 'Jadwal Berhasil di hapus!');
     }
-
 
     // datakelas
-    public function datakelas()
+    public function datakelas(Request $request)
     {
-        $kelas = DB::table('kelas')->get();
-        return view('admin.datakelas', compact('kelas'));
+        $query = Siswa::with('kelas');
+
+        $kelas = $request->query('kelas');
+        if ($kelas) {
+            $query->where('kelas_id', $kelas);
+        }
+
+        $siswas = $query->get();
+        $kelas = Kelas::get();
+
+        return view('admin.datakelas', compact('siswas', 'kelas'));
     }
 
     public function datakelastambah()
@@ -914,21 +1158,12 @@ class AdminController extends Controller
 
     public function datakelassimpan(Request $request)
     {
-        $request->validate([
-            'nama' => 'required',
-            'kelas' => 'required',
-            'keterangan' => 'required',
+        $data = $request->validate([
+            'namakelas' => 'required',
         ]);
-        $siswa = DB::table('siswa')->where('nis', $request->nama)->first();
 
-        DB::table('kelas')->insert([
-            'nis' => $siswa->nis,
-            'nama' => $siswa->name,
-            'kelas' => $request->kelas,
-            'keterangan' => $request->keterangan,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        Kelas::create($data);
+
         return redirect('admin/panel/datakelas')->with('success', 'Data berhasil ditambahkan');
     }
 
@@ -942,13 +1177,15 @@ class AdminController extends Controller
     public function datakelasupdate(Request $request, $id)
     {
         $siswa = DB::table('siswa')->where('nis', $request->nama)->first();
-        DB::table('kelas')->where('id', $id)->update([
-            'nis' => $siswa->nis,
-            'nama' => $siswa->name,
-            'kelas' => $request->kelas,
-            'keterangan' => $request->keterangan,
-            'updated_at' => now(),
-        ]);
+        DB::table('kelas')
+            ->where('id', $id)
+            ->update([
+                'nis' => $siswa->nis,
+                'nama' => $siswa->name,
+                'kelas' => $request->kelas,
+                'keterangan' => $request->keterangan,
+                'updated_at' => now(),
+            ]);
         return redirect('admin/panel/datakelas')->with('success', 'Data berhasil diperbarui');
     }
 
@@ -964,131 +1201,111 @@ class AdminController extends Controller
     {
         return view('admin.datappdbtambah');
     }
+
     public function datappdbsimpan(Request $request)
     {
-        $request->validate([
-            'foto' => 'required|image',
+        $data = $request->validate([
+            'nama' => ['required', 'string'],
+            'tempat_lahir' => ['required', 'string'],
+            'tanggal_lahir' => ['required', 'string', 'date'],
+            'alamat' => ['required', 'string'],
+            'jenis_kelamin' => ['required', 'string'],
+            'agama' => ['required', 'string'],
+            'nik' => ['required', 'numeric', 'unique:ppdb,nik'],
+            'nisn' => ['required', 'numeric', 'unique:ppdb,nisn'],
+            'asal_sekolah' => ['required', 'string'],
+            'jurusan' => ['required', 'string'],
+            'nama_ayah' => ['required', 'string'],
+            'pekerjaan_ayah' => ['required', 'string'],
+            'nama_ibu' => ['required', 'string'],
+            'pekerjaan_ibu' => ['required', 'string'],
+            'no_hp' => ['required', 'numeric'],
+            'foto' => 'required|image|mimes:jpg,jpeg,png',
             'kk' => 'required|file|mimes:jpg,jpeg,png,pdf',
             'akta' => 'required|file|mimes:jpg,jpeg,png,pdf',
             'ijazah' => 'required|file|mimes:jpg,jpeg,png,pdf',
-            // Validasi lainnya...
         ]);
 
-        $fotoName = $kkName = $aktaName = $ijazahName = null;
-        $timestamp = time();
-
-        // Upload file ke public/uploads/ppdb
         if ($request->hasFile('foto')) {
-            $fotoName = 'ppdb_' . $timestamp . '_foto.' . $request->foto->extension();
-            $request->foto->move(public_path('uploads/ppdb'), $fotoName);
+            $data['foto'] = $data['foto']->store('ppdb/foto', 'public');
         }
 
         if ($request->hasFile('kk')) {
-            $kkName = 'ppdb_' . $timestamp . '_kk.' . $request->kk->extension();
-            $request->kk->move(public_path('uploads/ppdb'), $kkName);
+            $data['kk'] = $data['kk']->store('ppdb/kk', 'public');
         }
 
         if ($request->hasFile('akta')) {
-            $aktaName = 'ppdb_' . $timestamp . '_akta.' . $request->akta->extension();
-            $request->akta->move(public_path('uploads/ppdb'), $aktaName);
+            $data['akta'] = $data['akta']->store('ppdb/akta', 'public');
         }
 
         if ($request->hasFile('ijazah')) {
-            $ijazahName = 'ppdb_' . $timestamp . '_ijazah.' . $request->ijazah->extension();
-            $request->ijazah->move(public_path('uploads/ppdb'), $ijazahName);
+            $data['ijazah'] = $data['ijazah']->store('ppdb/ijazah', 'public');
         }
 
-        DB::table('ppdb')->insert([
-            'foto' => $fotoName,
-            'kk' => $kkName,
-            'akta' => $aktaName,
-            'ijazah' => $ijazahName,
-            'nama' => $request->nama,
-            'tempat_lahir' => $request->tempat_lahir,
-            'tanggal_lahir' => $request->tanggal_lahir,
-            'alamat' => $request->alamat,
-            'jenis_kelamin' => $request->jenis_kelamin,
-            'agama' => $request->agama,
-            'nik' => $request->nik,
-            'nisn' => $request->nisn,
-            'asal_sekolah' => $request->asal_sekolah,
-            'jurusan' => $request->jurusan,
-            'nama_ayah' => $request->nama_ayah,
-            'pekerjaan_ayah' => $request->pekerjaan_ayah,
-            'nama_ibu' => $request->nama_ibu,
-            'pekerjaan_ibu' => $request->pekerjaan_ibu,
-            'no_hp' => $request->no_hp,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $data['register_id'] = time();
+
+        Ppdb::create($data);
 
         return redirect('admin/panel/datappdb')->with('success', 'Data berhasil disimpan.');
     }
 
-    public function datappdbupdate(Request $request, $id)
+    public function datappdbupdate(Request $request, Ppdb $ppdb)
     {
-        $data = DB::table('ppdb')->where('id', $id)->first();
+        $data = $request->validate([
+            'nama' => ['required', 'string'],
+            'tempat_lahir' => ['required', 'string'],
+            'tanggal_lahir' => ['required', 'string', 'date'],
+            'alamat' => ['required', 'string'],
+            'jenis_kelamin' => ['required', 'string'],
+            'agama' => ['required', 'string'],
+            'nik' => ['required', 'numeric', 'unique:ppdb,nik'],
+            'nisn' => ['required', 'numeric', 'unique:ppdb,nisn'],
+            'asal_sekolah' => ['required', 'string'],
+            'jurusan' => ['required', 'string'],
+            'nama_ayah' => ['required', 'string'],
+            'pekerjaan_ayah' => ['required', 'string'],
+            'nama_ibu' => ['required', 'string'],
+            'pekerjaan_ibu' => ['required', 'string'],
+            'no_hp' => ['required', 'numeric'],
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png',
+            'kk' => 'nullable|file|mimes:jpg,jpeg,png,pdf',
+            'akta' => 'nullable|file|mimes:jpg,jpeg,png,pdf',
+            'ijazah' => 'nullable|file|mimes:jpg,jpeg,png,pdf',
+        ]);
 
-        $updateData = [
-            'nama' => $request->nama,
-            'tempat_lahir' => $request->tempat_lahir,
-            'tanggal_lahir' => $request->tanggal_lahir,
-            'alamat' => $request->alamat,
-            'jenis_kelamin' => $request->jenis_kelamin,
-            'agama' => $request->agama,
-            'nik' => $request->nik,
-            'nisn' => $request->nisn,
-            'asal_sekolah' => $request->asal_sekolah,
-            'jurusan' => $request->jurusan,
-            'nama_ayah' => $request->nama_ayah,
-            'pekerjaan_ayah' => $request->pekerjaan_ayah,
-            'nama_ibu' => $request->nama_ibu,
-            'pekerjaan_ibu' => $request->pekerjaan_ibu,
-            'no_hp' => $request->no_hp,
-            'updated_at' => now(),
-        ];
-
-        $timestamp = time();
-        $path = public_path('uploads/ppdb');
-
-        // Ganti dan hapus file lama jika upload baru
         if ($request->hasFile('foto')) {
-            if ($data->foto && file_exists($path . '/' . $data->foto)) {
-                unlink($path . '/' . $data->foto);
+            if ($ppdb->foto && Storage::disk('public')->exists($ppdb->foto)) {
+                Storage::disk('public')->delete($ppdb->foto);
             }
-            $fotoName = 'ppdb_' . $timestamp . '_foto.' . $request->foto->extension();
-            $request->foto->move($path, $fotoName);
-            $updateData['foto'] = $fotoName;
+
+            $data['foto'] = $data['foto']->store('ppdb/foto', 'public');
         }
 
         if ($request->hasFile('kk')) {
-            if ($data->kk && file_exists($path . '/' . $data->kk)) {
-                unlink($path . '/' . $data->kk);
+            if ($ppdb->kk && Storage::disk('public')->exists($ppdb->kk)) {
+                Storage::disk('public')->delete($ppdb->kk);
             }
-            $kkName = 'ppdb_' . $timestamp . '_kk.' . $request->kk->extension();
-            $request->kk->move($path, $kkName);
-            $updateData['kk'] = $kkName;
+
+            $data['kk'] = $data['kk']->store('ppdb/kk', 'public');
         }
 
         if ($request->hasFile('akta')) {
-            if ($data->akta && file_exists($path . '/' . $data->akta)) {
-                unlink($path . '/' . $data->akta);
+            if ($ppdb->akta && Storage::disk('public')->exists($ppdb->akta)) {
+                Storage::disk('public')->delete($ppdb->akta);
             }
-            $aktaName = 'ppdb_' . $timestamp . '_akta.' . $request->akta->extension();
-            $request->akta->move($path, $aktaName);
-            $updateData['akta'] = $aktaName;
+
+            $data['akta'] = $data['akta']->store('ppdb/akta', 'public');
         }
 
         if ($request->hasFile('ijazah')) {
-            if ($data->ijazah && file_exists($path . '/' . $data->ijazah)) {
-                unlink($path . '/' . $data->ijazah);
+            if ($ppdb->ijazah && Storage::disk('public')->exists($ppdb->ijazah)) {
+                Storage::disk('public')->delete($ppdb->ijazah);
             }
-            $ijazahName = 'ppdb_' . $timestamp . '_ijazah.' . $request->ijazah->extension();
-            $request->ijazah->move($path, $ijazahName);
-            $updateData['ijazah'] = $ijazahName;
+
+            $data['ijazah'] = $data['ijazah']->store('ppdb/ijazah', 'public');
         }
 
-        DB::table('ppdb')->where('id', $id)->update($updateData);
+        $ppdb->update($data);
 
         return redirect('admin/panel/datappdb')->with('success', 'Data berhasil diupdate.');
     }
@@ -1099,35 +1316,99 @@ class AdminController extends Controller
         return view('admin.datappdb', compact('data'));
     }
 
-    public function datappdbhapus($id)
+    public function datappdbhapus($id = null)
     {
-        $data = DB::table('ppdb')->where('id', $id)->first();
-        $path = public_path('uploads/ppdb');
-
-        // Hapus semua file jika ada
-        foreach (['foto', 'kk', 'akta', 'ijazah'] as $field) {
-            if ($data->$field && file_exists($path . '/' . $data->$field)) {
-                unlink($path . '/' . $data->$field);
-            }
+        if (is_null($id)) {
+            $data = DB::table('ppdb')->get();
+        } else {
+            $data = DB::table('ppdb')->where('id', $id)->get();
         }
 
-        DB::table('ppdb')->where('id', $id)->delete();
+        $path = public_path('uploads/ppdb');
+
+        foreach ($data as $item) {
+            // Hapus semua file jika ada
+            foreach (['foto', 'kk', 'akta', 'ijazah'] as $field) {
+                if ($item->$field && file_exists($path . '/' . $item->$field)) {
+                    unlink($path . '/' . $item->$field);
+                }
+            }
+
+            DB::table('ppdb')->where('id', $item->id)->delete();
+        }
+
         return back()->with('success', 'Data berhasil dihapus.');
     }
 
+    public function datappdbverifikasi(Ppdb $ppdb)
+    {
+        $photoName = null;
+        if ($ppdb->foto && Storage::disk('public')->exists($ppdb->foto)) {
+            $extension = pathinfo($ppdb->foto, PATHINFO_EXTENSION);
+
+            // Nama baru untuk disalin
+            $photoName = 'siswa' . time() . '.' . $extension;
+
+            // Path tujuan di folder public
+            $destinationPath = public_path('uploads/photo/' . $photoName);
+
+            // Ambil isi file dari storage dan simpan ke folder public
+            $fileContent = Storage::disk('public')->get($ppdb->foto);
+            file_put_contents($destinationPath, $fileContent);
+        }
+
+        DB::transaction(function () use ($ppdb, $photoName) {
+            $user = User::create([
+                'name' => $ppdb->nama,
+                'username' => strtolower(str_replace(' ', '', $ppdb->nama)),
+                'password' => '',
+                'password_plain' => '',
+                'role' => 'Siswa',
+            ]);
+
+            $kelas = Kelas::where('namakelas', sprintf('X %s', $ppdb->jurusan))->first();
+
+            Siswa::create([
+                'user_id' => $user->id,
+                'photo' => $photoName,
+                'nisn' => $ppdb->nisn,
+                'nik' => $ppdb->nik,
+                'name' => $ppdb->nama,
+                'birth_place' => $ppdb->tempat_lahir,
+                'birth_date' => $ppdb->tanggal_lahir,
+                'address' => $ppdb->alamat,
+                'religion' => $ppdb->agama,
+                'gender' => $ppdb->jenis_kelamin,
+                'ayah' => $ppdb->nama_ayah,
+                'pekerjaan_ayah' => $ppdb->pekerjaan_ayah,
+                'ibu' => $ppdb->nama_ibu,
+                'pekerjaan_ibu' => $ppdb->pekerjaan_ibu,
+                'phone' => $ppdb->no_hp,
+                'kelas_id' => $kelas->id ?? null,
+            ]);
+
+            $ppdb->status = 1;
+            $ppdb->save();
+        });
+
+        return redirect('admin/panel/datappdb')->with('success', 'Data berhasil diverifikasi.');
+    }
 
     // beranda
     public function beranda()
     {
-        return view('admin.beranda');
+        $beritas = Berita::latest()->get();
+        $fasilitases = Fasilitas::latest()->get();
+        $tentang = Tentang::first();
+        return view('admin.beranda', compact('beritas', 'fasilitases', 'tentang'));
     }
 
     // profil
     public function profil()
     {
-        $profil = DB::table('profil_sekolah')->first();
-
-        return view('admin.profil', compact('profil'));
+        $profil = ProfilSekolah::first();
+        $staffs = StaffSekolah::get();
+        return view('admin.profil', compact('profil', 'staffs'));
     }
 
     public function profiledit()
@@ -1188,13 +1469,12 @@ class AdminController extends Controller
             $request->gambar->move(public_path('uploads/ekstrakurikuler'), $photoName);
         }
 
-
         DB::table('ekstrakurikuler')->insert([
             'gambar' => $photoName,
             'nama' => $request->nama,
             'keterangan' => $request->keterangan,
             'created_at' => now(),
-            'updated_at' => now()
+            'updated_at' => now(),
         ]);
 
         return redirect('admin/panel/jurusan');
@@ -1219,12 +1499,14 @@ class AdminController extends Controller
             $request->gambar->move(public_path('uploads/ekstrakurikuler'), $photoName);
         }
 
-        DB::table('ekstrakurikuler')->where('id', $id)->update([
-            'gambar' => $photoName,
-            'nama' => $request->nama,
-            'keterangan' => $request->keterangan,
-            'updated_at' => now()
-        ]);
+        DB::table('ekstrakurikuler')
+            ->where('id', $id)
+            ->update([
+                'gambar' => $photoName,
+                'nama' => $request->nama,
+                'keterangan' => $request->keterangan,
+                'updated_at' => now(),
+            ]);
 
         return redirect('panel/ekstrakurikuler');
     }
@@ -1264,7 +1546,7 @@ class AdminController extends Controller
             'gambar' => $photoName,
             'judul' => $request->judul,
             'created_at' => now(),
-            'updated_at' => now()
+            'updated_at' => now(),
         ]);
 
         return redirect('admin/panel/jurusan');
@@ -1289,11 +1571,13 @@ class AdminController extends Controller
             $request->gambar->move(public_path('uploads/galery'), $photoName);
         }
 
-        DB::table('galery')->where('id', $id)->update([
-            'gambar' => $photoName,
-            'judul' => $request->judul,
-            'updated_at' => now()
-        ]);
+        DB::table('galery')
+            ->where('id', $id)
+            ->update([
+                'gambar' => $photoName,
+                'judul' => $request->judul,
+                'updated_at' => now(),
+            ]);
 
         return redirect('admin/panel/jurusan');
     }
@@ -1312,14 +1596,306 @@ class AdminController extends Controller
     // jurusan
     public function jurusan()
     {
+        $jurusans = Jurusan::get();
         $ekstra = DB::table('ekstrakurikuler')->get();
         $galery = DB::table('galery')->get();
-        return view('admin.jurusan', compact('ekstra', 'galery'));
+        return view('admin.jurusan', compact('ekstra', 'galery', 'jurusans'));
+    }
+
+    public function jurusanedit(Jurusan $jurusan)
+    {
+        return view('admin.jurusanedit', compact('jurusan'));
+    }
+
+    public function jurusanupdate(Request $request, Jurusan $jurusan)
+    {
+        $data = $request->validate([
+            'namajurusan' => ['required', 'string'],
+            'deskripsi' => ['required', 'string'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ]);
+
+        if (isset($data['foto'])) {
+            if ($jurusan->foto && Storage::disk('public')->exists($jurusan->foto)) {
+                Storage::disk('public')->delete($jurusan->foto);
+            }
+
+            $data['foto'] = $data['foto']->store('jurusan', 'public');
+        }
+
+        $jurusan->update($data);
+
+        return redirect('admin/panel/jurusan')->with('success', 'Jurusan berhasil diupdate!');
     }
 
     // ppdb
     public function ppdb()
     {
-        return view('admin.ppdb');
+        $profil = ProfilSekolah::first();
+        return view('admin.ppdb', compact('profil'));
+    }
+
+    public function ppdbstatus(Request $request)
+    {
+        $data = $request->validate([
+            'status_ppdb' => ['required'],
+        ]);
+
+        $profil = ProfilSekolah::first();
+        if ($profil) {
+            $profil->update($data);
+        } else {
+            ProfilSekolah::create($data);
+        }
+
+        return response()->json([
+            'success' => true,
+        ]);
+    }
+
+    public function ppdbedit()
+    {
+        $profil = ProfilSekolah::first();
+        return view('admin.ppdbedit', compact('profil'));
+    }
+
+    public function ppdbupdate(Request $request)
+    {
+        $data = $request->validate([
+            'kalimat_ppdb' => ['required', 'string'],
+            'keterangan_ppdb' => ['required', 'string'],
+        ]);
+
+        $profil = ProfilSekolah::first();
+        if ($profil) {
+            $profil->update($data);
+        } else {
+            ProfilSekolah::create($data);
+        }
+
+        return redirect('admin/panel/ppdb')->with('success', 'PPDB berhasil diupdate!');
+    }
+
+    public function berita()
+    {
+        return view('admin.berita');
+    }
+
+    public function beritasimpan(Request $request)
+    {
+        $data = $request->validate([
+            'judul' => ['required', 'string'],
+            'keterangan' => ['required', 'string'],
+            'tanggal' => ['required', 'date'],
+            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ]);
+
+        $data['foto'] = $data['foto']->store('berita', 'public');
+
+        Berita::create($data);
+
+        return redirect('admin/panel/beranda')->with('success', 'Berita berhasil disimpan!');
+    }
+
+    public function beritaedit(Berita $berita)
+    {
+        return view('admin.beritaedit', compact('berita'));
+    }
+
+    public function beritaupdate(Request $request, Berita $berita)
+    {
+        $data = $request->validate([
+            'judul' => ['required', 'string'],
+            'keterangan' => ['required', 'string'],
+            'tanggal' => ['required', 'date'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ]);
+
+        if (isset($data['foto'])) {
+            if ($berita->foto && Storage::disk('public')->exists($berita->foto)) {
+                Storage::disk('public')->delete($berita->foto);
+            }
+
+            $data['foto'] = $data['foto']->store('berita', 'public');
+        }
+
+        $berita->update($data);
+
+        return redirect('admin/panel/beranda')->with('success', 'Berita berhasil diupdate!');
+    }
+
+    public function beritahapus(Berita $berita)
+    {
+        if ($berita->foto && Storage::disk('public')->exists($berita->foto)) {
+            Storage::disk('public')->delete($berita->foto);
+        }
+
+        $berita->delete();
+
+        return redirect('admin/panel/beranda')->with('success', 'Berita berhasil dihapus!');
+    }
+
+    public function fasilitas()
+    {
+        return view('admin.fasilitas');
+    }
+
+    public function fasilitassimpan(Request $request)
+    {
+        $data = $request->validate([
+            'namafasilitas' => ['required', 'string'],
+            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ]);
+
+        $data['foto'] = $data['foto']->store('fasilitas', 'public');
+
+        Fasilitas::create($data);
+
+        return redirect('admin/panel/beranda')->with('success', 'Fasilitas berhasil disimpan!');
+    }
+
+    public function fasilitashapus(Fasilitas $fasilitas)
+    {
+        if ($fasilitas->foto && Storage::disk('public')->exists($fasilitas->foto)) {
+            Storage::disk('public')->delete($fasilitas->foto);
+        }
+
+        $fasilitas->delete();
+
+        return redirect('admin/panel/beranda')->with('success', 'Fasilitas berhasil dihapus!');
+    }
+
+    public function tentang()
+    {
+        $tentang = Tentang::first();
+        return view('admin.tentang', compact('tentang'));
+    }
+
+    public function tentangsimpan(Request $request)
+    {
+        $data = $request->validate([
+            'deskripsi' => ['required', 'string'],
+            'fb' => ['required', 'string'],
+            'twitter' => ['required', 'string'],
+            'instagram' => ['required', 'string'],
+            'youtube' => ['required', 'string'],
+            'alamat' => ['required', 'string'],
+            'nohp' => ['required', 'string'],
+            'email' => ['required', 'string'],
+            'waktu' => ['required', 'string'],
+            'gmaps' => ['required', 'string'],
+        ]);
+
+        $tentang = Tentang::first();
+        if ($tentang) {
+            $tentang->update($data);
+        } else {
+            Tentang::create($data);
+        }
+
+        return redirect('admin/panel/beranda')->with('success', 'Tentang berhasil disimpan!');
+    }
+
+    public function visi()
+    {
+        $profil = ProfilSekolah::first();
+        return view('admin.visi', compact('profil'));
+    }
+
+    public function visisimpan(Request $request)
+    {
+        $data = $request->validate([
+            'visi' => ['required', 'string'],
+            'misi' => ['required', 'array'],
+            'misi.*' => ['required', 'string'],
+        ]);
+
+        $profil = ProfilSekolah::first();
+        if ($profil) {
+            $profil->update($data);
+        } else {
+            ProfilSekolah::create($data);
+        }
+
+        return redirect('admin/panel/profil')->with('success', 'Visi Misi berhasil disimpan!');
+    }
+
+    public function motto()
+    {
+        $profil = ProfilSekolah::first();
+        return view('admin.motto', compact('profil'));
+    }
+
+    public function mottosimpan(Request $request)
+    {
+        $data = $request->validate([
+            'motto' => ['required', 'string'],
+        ]);
+
+        $profil = ProfilSekolah::first();
+        if ($profil) {
+            $profil->update($data);
+        } else {
+            ProfilSekolah::create($data);
+        }
+
+        return redirect('admin/panel/profil')->with('success', 'Motto berhasil disimpan!');
+    }
+
+    public function staffsekolah()
+    {
+        return view('admin.staffsekolah');
+    }
+
+    public function staffsekolahsimpan(Request $request)
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string'],
+            'jabatan' => ['required', 'string'],
+            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ]);
+
+        $data['foto'] = $data['foto']->store('staffsekolah', 'public');
+
+        StaffSekolah::create($data);
+
+        return redirect('admin/panel/profil')->with('success', 'Staff sekolah berhasil disimpan!');
+    }
+
+    public function staffsekolahedit(StaffSekolah $staffsekolah)
+    {
+        return view('admin.staffsekolahedit', compact('staffsekolah'));
+    }
+
+    public function staffsekolahupdate(Request $request, StaffSekolah $staffsekolah)
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string'],
+            'jabatan' => ['required', 'string'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ]);
+
+        if (isset($data['foto'])) {
+            if ($staffsekolah->foto && Storage::disk('public')->exists($staffsekolah->foto)) {
+                Storage::disk('public')->delete($staffsekolah->foto);
+            }
+
+            $data['foto'] = $data['foto']->store('staffsekolah', 'public');
+        }
+
+        $staffsekolah->update($data);
+
+        return redirect('admin/panel/profil')->with('success', 'Staff sekolah berhasil diupdate!');
+    }
+
+    public function staffsekolahhapus(StaffSekolah $staffsekolah)
+    {
+        if ($staffsekolah->foto && Storage::disk('public')->exists($staffsekolah->foto)) {
+            Storage::disk('public')->delete($staffsekolah->foto);
+        }
+
+        $staffsekolah->delete();
+
+        return redirect('admin/panel/profil')->with('success', 'Staff sekolah berhasil dihapus!');
     }
 }

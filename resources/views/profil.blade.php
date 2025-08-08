@@ -254,46 +254,13 @@
         .welcome-message p {
             margin-bottom: 15px;
             color: var(--text-color);
+            text-align: justify
         }
 
         .principal-signature {
             margin-top: 20px;
             font-style: italic;
             font-weight: 600;
-        }
-
-        /* History Section */
-        .history-container {
-            display: flex;
-            align-items: center;
-            gap: 40px;
-        }
-
-        .school-photo {
-            flex: 1;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-        }
-
-        .school-photo img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .history-content {
-            flex: 1;
-        }
-
-        .history-content h3 {
-            font-size: 2rem;
-            color: var(--primary-color);
-            margin-bottom: 20px;
-        }
-
-        .history-content p {
-            margin-bottom: 15px;
         }
 
         /* Vision Mission Section */
@@ -608,12 +575,201 @@
             }
 
             .section-title h2 {
-                font-size: 1.8rem;
+                font-size: 1.6rem;
             }
 
             .school-name {
                 font-size: 1.2rem;
             }
+
+            /* Welcome Section */
+        .welcome-container {
+            /* display: flex; */
+            align-items: center;
+            gap: 20px;
+        }
+
+        .principal-photo {
+            /* flex: 1; */
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .principal-photo:hover {
+            transform: scale(1);
+        }
+
+        .principal-photo img {
+            width: 60%;
+            height: auto;
+            display: block;
+        }
+
+        .welcome-message {
+            flex: 1;
+        }
+
+        .welcome-message h3 {
+            font-size: 1.1rem;
+            color: rgb(5, 90, 5);
+            margin-bottom: 20px;
+        }
+
+        .welcome-message p {
+            margin-bottom: 12px;
+            color: var(--text-color);
+            text-align: justify
+            font-size: 0.9rem;
+        }
+
+        .principal-signature {
+            margin-top: 20px;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        /* Vision Mission Section */
+        .vision-mission {
+            background: var(--light-color);
+            padding: 50px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .vision,
+        .mission {
+            margin-bottom: 20px;
+        }
+
+        .vision h3,
+        .mission h3 {
+            color: rgb(5, 90, 5);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .vision p{
+            text-align: justify;
+            font-size: 0.9rem;
+        }
+
+        .vision h3::before,
+        .mission h3::before {
+            content: '';
+            display: inline-block;
+            width: 30px;
+            height: 3px;
+            background: rgb(5, 90, 5);
+            margin-right: 15px;
+        }
+
+        .mission-items {
+            padding-left: 20px;
+        }
+
+        .mission-items li {
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 20px;
+            font-size: 0.9rem;
+        }
+
+        .mission-items li::before {
+            content: '✓';
+            color: rgb(5, 90, 5);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Motto Section */
+        .motto-container {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgb(5, 90, 5), rgb(10, 180, 10));
+            color: white;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .motto-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 70%);
+            animation: rotate 15s linear infinite;
+        }
+
+        .motto-container h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .motto-container p {
+            font-size: 0.9rem;
+            font-style: italic;
+            font-weight: 300;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        
+        /* Staff Section */
+        .staff-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .staff-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .staff-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .staff-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 10px;
+            border: 5px solid var(--light-color);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .staff-position {
+            color: rgb(5, 90, 5);
+            font-weight: 800;
+            margin-bottom: 5px;
+            font-size: 0.9rem
+        }
+
+        .staff-name {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: black;
+        }
+
         }
     </style>
 
@@ -626,42 +782,20 @@
 
             <div class="welcome-container">
                 <div class="principal-photo">
-                    <img src="https://via.placeholder.com/400x500" alt="Kepala Sekolah">
+                    <img src="{{ asset('uploads/profil/' . $profil->foto) }}" alt="Kepala Sekolah">
                 </div>
                 <div class="welcome-message">
                     <h3>Sambutan Kepala Sekolah</h3>
                     <p>Assalamualaikum warahmatullahi wabarakatuh,</p>
-                    <p>Selamat datang di website resmi SMAN 1 Cerdas. Kami dengan bangga mempersembahkan platform ini
-                        sebagai sarana informasi dan komunikasi antara sekolah dengan seluruh stakeholders.</p>
-                    <p>SMAN 1 Cerdas telah berdiri sejak tahun 1985 dan terus berkomitmen untuk memberikan pendidikan
-                        terbaik bagi generasi muda. Dengan kurikulum yang terus diperbaharui dan fasilitas yang memadai,
-                        kami berusaha menciptakan lingkungan belajar yang kondusif dan inspiratif.</p>
-                    <p>Kami percaya bahwa setiap siswa memiliki potensi unik yang perlu dikembangkan. Melalui pendekatan
-                        pendidikan holistik, kami berusaha membentuk siswa yang tidak hanya cerdas secara akademik tetapi
-                        juga memiliki karakter yang kuat dan kepedulian sosial yang tinggi.</p>
-                    <p>Terima kasih atas kunjungan Anda. Mari bersama-sama kita wujudkan generasi emas Indonesia.</p>
-                    <p class="principal-signature">Wassalamualaikum warahmatullahi wabarakatuh<br><strong>Dr. Ahmad Fauzi,
-                            M.Pd.</strong><br>Kepala Sekolah SMAN 1 Cerdas</p>
+                    <p>{{ $profil->sambutan }}</p>
+                    <p class="principal-signature">Wassalamualaikum warahmatullahi
+                        wabarakatuh<br><strong>{{ $profil->kepala_sekolah }}</strong><br>Kepala Sekolah SMK AL-AMIEN TEGAL
+                    </p>
                 </div>
             </div>
         </section>
 
-        <!-- Sejarah Sekolah -->
-        <!-- <section class="history-section">
-                        <div class="history-container">
-                            <div class="school-photo">
-                                <img src="https://via.placeholder.com/600x400" alt="Gedung Sekolah">
-                            </div>
-                            <div class="history-content">
-                                <h3>Sejarah Sekolah</h3>
-                                <p>SMAN 1 Cerdas didirikan pada tanggal 15 Juli 1985 berdasarkan Surat Keputusan Menteri Pendidikan dan Kebudayaan Nomor 0456/0/1985. Awalnya sekolah ini menempati gedung sederhana dengan 3 ruang kelas dan 5 tenaga pengajar.</p>
-                                <p>Pada tahun 1992, sekolah ini pindah ke lokasi baru di Jl. Pendidikan No. 123 dengan luas tanah 2 hektar. Pembangunan dilakukan secara bertahap hingga memiliki 18 ruang kelas, laboratorium, perpustakaan, dan sarana pendukung lainnya.</p>
-                                <p>Tahun 2005, SMAN 1 Cerdas ditetapkan sebagai Rintisan Sekolah Bertaraf Internasional (RSBI) oleh Kementerian Pendidikan Nasional. Pada tahun 2013, sekolah ini memperoleh akreditasi A dengan nilai sempurna dari Badan Akreditasi Nasional.</p>
-                                <p>Hingga saat ini, SMAN 1 Cerdas telah meluluskan lebih dari 5.000 alumni yang tersebar di berbagai perguruan tinggi ternama dalam dan luar negeri, serta berkarir di berbagai bidang profesional.</p>
-                            </div>
-                        </div>
-                    </section> -->
-
+        
         <!-- Visi dan Misi -->
         <section class="vision-mission-section">
             <div class="section-title">
@@ -671,22 +805,15 @@
             <div class="vision-mission">
                 <div class="vision">
                     <h3>Visi</h3>
-                    <p>"Menjadi sekolah unggulan yang mencetak generasi beriman, berilmu, berakhlak mulia, berwawasan
-                        global, dan mampu bersaing di era digital."</p>
+                    <p>"{{ $profil->visi }}"</p>
                 </div>
 
                 <div class="mission">
                     <h3>Misi</h3>
                     <ul class="mission-items">
-                        <li>Menyelenggarakan pendidikan yang bermutu dengan mengintegrasikan nilai-nilai keimanan dan
-                            ketakwaan</li>
-                        <li>Mengembangkan kurikulum yang relevan dengan kebutuhan zaman</li>
-                        <li>Menyediakan sarana dan prasarana pendidikan yang memadai dan berwawasan lingkungan</li>
-                        <li>Meningkatkan profesionalisme pendidik dan tenaga kependidikan</li>
-                        <li>Mengembangkan budaya literasi dan riset dalam pembelajaran</li>
-                        <li>Menjalin kerjasama dengan berbagai pihak untuk pengembangan pendidikan</li>
-                        <li>Membentuk siswa yang memiliki kecakapan abad 21: kreativitas, berpikir kritis, kolaborasi, dan
-                            komunikasi</li>
+                        @foreach ($profil->misi as $misi)
+                            <li>{{ $misi }}</li>
+                        @endforeach
                     </ul>
                 </div>
             </div>
@@ -696,7 +823,7 @@
         <section class="motto-section">
             <div class="motto-container">
                 <h3>Motto Kami</h3>
-                <p>"Unggul dalam Prestasi, Santun dalam Perilaku, Tangguh dalam Persaingan"</p>
+                <p>"{{ $profil->motto }}"</p>
             </div>
         </section>
 
@@ -707,53 +834,13 @@
             </div>
 
             <div class="staff-grid">
-                <div class="staff-card">
-                    <img src="https://via.placeholder.com/150" alt="Kepala Sekolah" class="staff-photo">
-                    <div class="staff-position">Kepala Sekolah</div>
-                    <div class="staff-name">Dr. Ahmad Fauzi, M.Pd.</div>
-                </div>
-
-                <div class="staff-card">
-                    <img src="https://via.placeholder.com/150" alt="Wakil Kepala Sekolah" class="staff-photo">
-                    <div class="staff-position">Wakil Kepala Sekolah</div>
-                    <div class="staff-name">Drs. Bambang Sutrisno</div>
-                </div>
-
-                <div class="staff-card">
-                    <img src="https://via.placeholder.com/150" alt="Kepala Tata Usaha" class="staff-photo">
-                    <div class="staff-position">Kepala Tata Usaha</div>
-                    <div class="staff-name">Siti Aminah, S.Pd.</div>
-                </div>
-
-                <div class="staff-card">
-                    <img src="https://via.placeholder.com/150" alt="Bendahara" class="staff-photo">
-                    <div class="staff-position">Bendahara</div>
-                    <div class="staff-name">Rina Dewi, S.E.</div>
-                </div>
-
-                <div class="staff-card">
-                    <img src="https://via.placeholder.com/150" alt="Staff Kurikulum" class="staff-photo">
-                    <div class="staff-position">Koordinator Kurikulum</div>
-                    <div class="staff-name">Drs. Agus Salim</div>
-                </div>
-
-                <div class="staff-card">
-                    <img src="https://via.placeholder.com/150" alt="Staff Kesiswaan" class="staff-photo">
-                    <div class="staff-position">Koordinator Kesiswaan</div>
-                    <div class="staff-name">Rahmat Hidayat, S.Pd.</div>
-                </div>
-
-                <div class="staff-card">
-                    <img src="https://via.placeholder.com/150" alt="BK" class="staff-photo">
-                    <div class="staff-position">Bimbingan Konseling</div>
-                    <div class="staff-name">Dra. Maya Indah Sari</div>
-                </div>
-
-                <div class="staff-card">
-                    <img src="https://via.placeholder.com/150" alt="Staff TU" class="staff-photo">
-                    <div class="staff-position">Staff Tata Usaha</div>
-                    <div class="staff-name">Joko Prasetyo</div>
-                </div>
+                @foreach ($staffs as $staff)
+                    <div class="staff-card">
+                        <img src="{{ asset('storage/' . $staff->foto) }}" alt="{{ $staff->jabatan }}" class="staff-photo">
+                        <div class="staff-position">{{ $staff->jabatan }}</div>
+                        <div class="staff-name">{{ $staff->nama }}</div>
+                    </div>
+                @endforeach
             </div>
         </section>
     </main>
